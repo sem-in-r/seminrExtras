@@ -1,5 +1,5 @@
-# Estimating the ECSI model by backpropagation and gradient descent,
-# and comparing the result with PLS.
+# Estimating the ECSI model by backpropagation and gradient descent, and
+# comparing the estimates, predictions and overfitting with PLS and CB-SEM.
 #
 # The ECSI path model is written as a small "structured" neural network:
 #
@@ -27,10 +27,16 @@
 #                  W, B and L are trained.
 #
 # Everything is written in base R so each step of the backward pass is visible.
+#
+# The second half of the demo asks which estimator predicts best and which
+# overfits most. Five estimators (PLS Mode A, PLS Mode B, the two backprop
+# fits and CB-SEM estimated by lavaan) plus a linear-regression benchmark
+# predict the indicators of the endogenous constructs, in-sample and under
+# repeated k-fold cross-validation.
 
 library(seminr)
 
-# 1. Specify and estimate the ECSI model with PLS (the benchmark) ----
+# 1. Specify and estimate the ECSI model with PLS and CB-SEM (the benchmarks) ----
 mobi_mm <- constructs(
   composite("Image",        multi_items("IMAG", 1:5)),
   composite("Expectation",  multi_items("CUEX", 1:3)),
@@ -69,6 +75,11 @@ mobi_pls_B <- estimate_pls(data = mobi,
                            measurement_model = mobi_mm_B,
                            structural_model  = mobi_sm)
 
+# The same model as a common-factor model, estimated by lavaan (CB-SEM)
+mobi_cbsem <- estimate_cbsem(data = mobi,
+                             measurement_model = as.reflective(mobi_mm),
+                             structural_model  = mobi_sm)
+
 # 2. The SEM as a network: forward pass, loss and backward pass ----
 
 # Describes the network: standardized data plus the two masks that say which
@@ -90,7 +101,15 @@ sem_network <- function(pls_model) {
   list(X = scale(as.matrix(pls_model$data[, items])),
        mm_mask = mm_mask,
        sm_mask = sm_mask,
-       endogenous = colnames(sm_mask)[colSums(sm_mask) > 0])
+       endogenous = colnames(sm_mask)[colSums(sm_mask) > 0],
+       smMatrix = sm,
+       meanData = pls_model$meanData[items],
+       sdData   = pls_model$sdData[items])
+}
+
+# Standard deviation of each composite (the indicators in net$X are centered)
+composite_sds <- function(W, net) {
+  sqrt(colSums((net$X %*% W)^2) / (nrow(net$X) - 1))
 }
 
 # Forward pass: parameters -> construct scores -> residuals -> loss
@@ -100,8 +119,8 @@ sem_network <- function(pls_model) {
 forward <- function(par, net, structural = 1, measurement = 1) {
   n <- nrow(net$X)
   raw    <- net$X %*% par$W                       # unstandardized composites
-  sds    <- apply(raw, 2, stats::sd)
-  scores <- sweep(raw, 2, sds, "/")               # standardized construct scores
+  sds    <- composite_sds(par$W, net)
+  scores <- raw / rep(sds, each = n)              # standardized construct scores
 
   endo     <- net$endogenous
   resid_sm <- scores[, endo, drop = FALSE] - (scores %*% par$B)[, endo, drop = FALSE]
@@ -140,7 +159,7 @@ backward <- function(par, net, fwd, structural = 1, measurement = 1) {
 
   # (e) through the standardization: score = raw / sd(raw)
   proj  <- colSums(fwd$scores * d_scores) / (n - 1)
-  d_raw <- sweep(d_scores - sweep(fwd$scores, 2, proj, "*"), 2, fwd$sds, "/")
+  d_raw <- (d_scores - fwd$scores * rep(proj, each = n)) / rep(fwd$sds, each = n)
 
   # (f) raw composite = X %*% W
   d_W <- t(net$X) %*% d_raw
@@ -162,9 +181,8 @@ initial_parameters <- function(net, random = FALSE) {
 # Orients each construct so its weights sum positive, and rescales the weights
 # so they produce unit-variance scores (the form in which PLS reports them).
 standardize_parameters <- function(par, net) {
-  fwd   <- forward(par, net)
   signs <- sign(colSums(par$W))
-  par$W <- sweep(par$W, 2, signs / fwd$sds, "*")
+  par$W <- sweep(par$W, 2, signs / composite_sds(par$W, net), "*")
   par$L <- sweep(par$L, 2, signs, "*")
   par$B <- par$B * outer(signs, signs)
   par
@@ -190,7 +208,7 @@ estimate_backprop <- function(net, structural = 1, measurement = 1,
     for (p in names(par)) par[[p]] <- par[[p]] - learning_rate * grad[[p]]
     # The loss does not depend on the length of a weight vector, so keep each
     # at unit-variance scale to stop the lengths drifting during training
-    par$W <- sweep(par$W, 2, forward(par, net)$sds, "/")
+    par$W <- par$W / rep(composite_sds(par$W, net), each = nrow(par$W))
   }
 
   par <- standardize_parameters(par, net)
@@ -202,6 +220,7 @@ estimate_backprop <- function(net, structural = 1, measurement = 1,
        path_coef        = par$B,
        construct_scores = fwd$scores,
        rSquared         = 1 - colSums(fwd$resid_sm^2) / (nrow(net$X) - 1),
+       smMatrix = net$smMatrix, meanData = net$meanData, sdData = net$sdData,
        loss = fwd$loss, loss_trace = trace, epochs = epoch,
        converged = epoch < max_epochs,
        max_gradient = max(abs(unlist(backward(par, net, fwd, structural, measurement)))))
@@ -256,16 +275,17 @@ random_start_losses <- sapply(1:10, function(i) c(
   gsca       = estimate_backprop(mobi_net, 1, 1, random_start = TRUE)$loss))
 apply(random_start_losses, 1, range)
 
-# 6. Compare backprop with PLS ----
+# 6. Compare the parameter estimates of backprop, PLS and CB-SEM ----
 fits <- list(PLS_modeA     = mobi_pls,
              PLS_modeB     = mobi_pls_B,
              BP_structural = bp_structural,
              BP_gsca       = bp_gsca)
 
-# Path coefficients, one row per structural path
+# Path coefficients, one row per structural path (CB-SEM: standardized)
 path_names <- paste(mobi_pls$smMatrix[, "source"], "->", mobi_pls$smMatrix[, "target"])
 path_index <- cbind(mobi_pls$smMatrix[, "source"], mobi_pls$smMatrix[, "target"])
-path_table <- sapply(fits, function(fit) fit$path_coef[path_index])
+path_table <- sapply(c(fits, list(CBSEM = mobi_cbsem)),
+                     function(fit) fit$path_coef[path_index])
 rownames(path_table) <- path_names
 round(path_table, 3)
 
@@ -274,11 +294,28 @@ r2_table <- sapply(fits, function(fit) {
   if (is.matrix(fit$rSquared)) fit$rSquared["Rsq", mobi_net$endogenous]
   else fit$rSquared[mobi_net$endogenous]
 })
+r2_table <- cbind(r2_table, CBSEM = lavaan::lavInspect(mobi_cbsem$lavaan_output,
+                                                       "r2")[mobi_net$endogenous])
 round(rbind(r2_table, TOTAL = colSums(r2_table)), 3)
 
+# Why are the CB-SEM paths and R^2 so different? CB-SEM corrects the construct
+# correlations for measurement error, and in ECSI the corrected correlations
+# between several constructs approach 1, so their separate effects on an
+# outcome can no longer be told apart (paths above 1, huge standard errors).
+round(lavaan::lavInspect(mobi_cbsem$lavaan_output, "cor.lv"), 2)
+round(stats::cor(mobi_pls$construct_scores), 2)
+
+# Global fit of the CB-SEM model
+round(lavaan::fitMeasures(mobi_cbsem$lavaan_output,
+                          c("chisq.scaled", "df", "pvalue.scaled", "cfi.robust",
+                            "tli.robust", "rmsea.robust", "srmr")), 3)
+
 # Outer weights and loadings, one row per indicator
+# (CB-SEM has standardized factor loadings but no outer weights)
 weight_table  <- sapply(fits, function(fit) fit$outer_weights[mobi_net$mm_mask])
 loading_table <- sapply(fits, function(fit) fit$outer_loadings[mobi_net$mm_mask])
+loading_table <- cbind(loading_table, CBSEM = mobi_cbsem$factor_loadings[
+  rownames(mobi_net$mm_mask), colnames(mobi_net$mm_mask)][mobi_net$mm_mask])
 rownames(weight_table) <- rownames(loading_table) <-
   rownames(mobi_net$mm_mask)[row(mobi_net$mm_mask)[mobi_net$mm_mask]]
 round(weight_table, 3)
@@ -302,7 +339,171 @@ loss_table <- sapply(fits, function(fit) {
 })
 round(loss_table, 4)
 
-# 7. Plots ----
+# 7. Predictive performance and overfitting ----
+# Every method predicts the indicators of the endogenous constructs, on the
+# original 1-10 scale, under seminr's two prediction techniques:
+#   DA (direct antecedents)  : each construct is predicted from the observed
+#                              indicators of the constructs pointing at it
+#   EA (earliest antecedents): everything is predicted from the indicators of
+#                              the exogenous construct (Image) alone
+# In-sample error  : fit on all 250 cases, predict the same 250 cases.
+# Out-of-sample    : repeated 10-fold cross-validation; each case is predicted
+#                    by a model that never saw it.
+# Overfit          : how much worse the out-of-sample error is than in-sample.
+techniques <- list(DA = predict_DA, EA = predict_EA)
+methods    <- c(names(fits), "CBSEM", "LM")
+endogenous_items <- rownames(mobi_net$mm_mask)[
+  rowSums(mobi_net$mm_mask[, mobi_net$endogenous]) > 0]
+
+# Composite-based fits (PLS and backprop) all predict the same way:
+# indicators -> construct scores -> predicted scores -> predicted indicators
+predict_composite <- function(fit, test_data, technique) {
+  items  <- rownames(fit$outer_weights)
+  X      <- sweep(sweep(as.matrix(test_data[, items]), 2, fit$meanData[items]),
+                  2, fit$sdData[items], "/")
+  scores <- X %*% fit$outer_weights
+  predicted_scores <- techniques[[technique]](fit$smMatrix, fit$path_coef, scores)
+  predicted <- predicted_scores %*% t(fit$outer_loadings)
+  sweep(sweep(predicted, 2, fit$sdData[items], "*"), 2, fit$meanData[items], "+")
+}
+
+# Linear-regression benchmark (as in PLSpredict): regress each endogenous
+# indicator directly on the predictor indicators, ignoring the constructs
+predict_lm <- function(train_data, test_data, technique) {
+  items_of  <- function(constructs) rownames(mobi_net$mm_mask)[
+    rowSums(mobi_net$mm_mask[, constructs, drop = FALSE]) > 0]
+  exogenous <- setdiff(colnames(mobi_net$sm_mask), mobi_net$endogenous)
+  predicted <- as.matrix(test_data[, endogenous_items])
+  for (construct in mobi_net$endogenous) {
+    predictors <- if (technique == "DA") names(which(mobi_net$sm_mask[, construct])) else exogenous
+    x <- items_of(predictors)
+    y <- items_of(construct)
+    coefs <- stats::lm.fit(cbind(1, as.matrix(train_data[, x])),
+                           as.matrix(train_data[, y]))$coefficients
+    predicted[, y] <- cbind(1, as.matrix(test_data[, x])) %*% coefs
+  }
+  predicted
+}
+
+# Squared prediction errors of one method; NA if the method has no usable fit
+squared_errors <- function(method, fit, test_data, technique) {
+  predicted <- tryCatch(
+    switch(method,
+           CBSEM = predict(fit, test_data, techniques[[technique]])$predicted_items,
+           LM    = predict_lm(fit, test_data, technique),
+           predict_composite(fit, test_data, technique)),
+    error = function(e) NULL)
+  if (is.null(predicted)) return(NA)
+  (as.matrix(test_data[, endogenous_items]) - predicted[, endogenous_items])^2
+}
+
+# Estimates every method on one training sample
+fit_all_methods <- function(train_data) {
+  pls_A <- suppressMessages(estimate_pls(train_data, mobi_mm, mobi_sm))
+  pls_B <- suppressMessages(estimate_pls(train_data, mobi_mm_B, mobi_sm))
+  net   <- sem_network(pls_A)
+  list(PLS_modeA     = pls_A,
+       PLS_modeB     = pls_B,
+       BP_structural = estimate_backprop(net, structural = 1, measurement = 0),
+       BP_gsca       = estimate_backprop(net, structural = 1, measurement = 1),
+       # lavaan warnings (e.g. non-convergence) are raised as errors by seminr;
+       # standard errors and test statistics are not needed for prediction
+       CBSEM = tryCatch(suppressMessages(
+         estimate_cbsem(train_data, as.reflective(mobi_mm), mobi_sm,
+                        estimator = "ML", se = "none", test = "none")),
+         error = function(e) NULL),
+       LM = train_data)
+}
+
+# seminr's own predict() and predict_composite() must agree for a PLS model
+max(abs(predict(mobi_pls, mobi, predict_DA)$predicted_items[, endogenous_items] -
+          predict_composite(mobi_pls, mobi, "DA")[, endogenous_items]))
+
+# In-sample squared errors: [case, item, method, technique]
+full_fits <- c(fits, list(CBSEM = mobi_cbsem, LM = mobi))
+in_sample <- array(NA, c(nrow(mobi), length(endogenous_items), length(methods), 2),
+                   dimnames = list(NULL, endogenous_items, methods, names(techniques)))
+for (method in methods) for (technique in names(techniques)) {
+  in_sample[, , method, technique] <-
+    squared_errors(method, full_fits[[method]], mobi, technique)
+}
+
+# Out-of-sample squared errors: [case, item, method, technique, repetition]
+cross_validate <- function(data, folds = 10, reps = 3) {
+  errors <- array(NA, c(nrow(data), length(endogenous_items), length(methods), 2, reps),
+                  dimnames = list(NULL, endogenous_items, methods, names(techniques), NULL))
+  bp_converged <- logical(0)
+  for (rep in seq_len(reps)) {
+    fold_of <- sample(rep(seq_len(folds), length.out = nrow(data)))
+    for (fold in seq_len(folds)) {
+      test <- fold_of == fold
+      fold_fits <- fit_all_methods(data[!test, ])
+      bp_converged <- c(bp_converged, fold_fits$BP_structural$converged,
+                        fold_fits$BP_gsca$converged)
+      for (method in methods) for (technique in names(techniques)) {
+        errors[test, , method, technique, rep] <-
+          squared_errors(method, fold_fits[[method]], data[test, ], technique)
+      }
+    }
+  }
+  list(errors = errors, bp_converged = bp_converged)
+}
+
+# Takes about a minute: 30 training samples x 5 estimators
+set.seed(123)
+cv <- cross_validate(mobi, folds = 10, reps = 3)
+
+# Did every estimator produce a model in every training sample?
+# Backprop: did gradient descent converge in all 30 x 2 fits?
+all(cv$bp_converged)
+# CB-SEM: share of out-of-sample cases with no prediction, because lavaan did
+# not converge (or gave an inadmissible solution) in that training sample
+cbsem_missing <- is.na(cv$errors[, 1, "CBSEM", "DA", ])
+mean(cbsem_missing)
+
+# For a like-for-like comparison, score all methods only on the cases that
+# every method could predict (this favours CB-SEM: its failures are dropped)
+out_of_sample <- cv$errors
+out_of_sample[is.na(out_of_sample[, , rep("CBSEM", length(methods)), , , drop = FALSE])] <- NA
+
+# RMSE over all endogenous indicators, and the overfit of each method.
+# The in-sample RMSE weights each case by the number of repetitions in which
+# it was scored out-of-sample, so both columns describe the same cases.
+rmse <- function(squared_error) sqrt(mean(squared_error, na.rm = TRUE))
+times_scored <- rowSums(!cbsem_missing)
+prediction_table <- function(technique) {
+  result <- data.frame(
+    in_sample     = apply(in_sample[, , , technique], 3, function(squared_error)
+      sqrt(stats::weighted.mean(rowMeans(squared_error), times_scored))),
+    out_of_sample = apply(out_of_sample[, , , technique, ], 3, rmse))
+  result$overfit_pct <- 100 * (result$out_of_sample / result$in_sample - 1)
+  round(result, 3)
+}
+prediction_DA <- prediction_table("DA")
+prediction_EA <- prediction_table("EA")
+prediction_DA
+prediction_EA
+
+# Out-of-sample RMSE of each indicator (DA)
+item_rmse_DA <- apply(out_of_sample[, , , "DA", ], c(2, 3), rmse)
+round(item_rmse_DA, 3)
+
+# Are the out-of-sample differences more than noise? A CVPAT-style paired
+# t-test of each method against PLS Mode A: the loss of a case is its mean
+# squared prediction error over indicators and repetitions.
+# A negative difference means the method predicts better than PLS Mode A.
+loss_test <- function(technique) {
+  case_loss <- apply(out_of_sample[, , , technique, ], c(1, 3), mean, na.rm = TRUE)
+  t(sapply(setdiff(methods, "PLS_modeA"), function(method) {
+    test <- stats::t.test(case_loss[, method] - case_loss[, "PLS_modeA"])
+    c(loss_difference = unname(test$estimate), t = unname(test$statistic),
+      p_value = test$p.value)
+  }))
+}
+round(loss_test("DA"), 4)
+round(loss_test("EA"), 4)
+
+# 8. Plots ----
 old_par <- graphics::par(mfrow = c(1, 2))
 
 # Learning curves: loss above its final value, by epoch
@@ -319,5 +520,23 @@ plot(path_table[, "PLS_modeA"], path_table[, "BP_gsca"], pch = 19,
 graphics::points(path_table[, "PLS_modeA"], path_table[, "BP_structural"], pch = 1)
 graphics::abline(0, 1, lty = 3)
 graphics::legend("topleft", c("GSCA loss", "Structural loss"), pch = c(19, 1), bty = "n")
+
+# In-sample against out-of-sample prediction error, by method and technique.
+# The length of each vertical line is the overfit of that method.
+# (The axis does not start at zero, so that the small differences are visible.)
+graphics::par(mar = c(7, 4, 3, 1))
+for (technique in names(techniques)) {
+  result <- get(paste0("prediction_", technique))
+  x <- seq_len(nrow(result))
+  plot(x, result$out_of_sample, pch = 19, xaxt = "n", xlab = "",
+       xlim = c(0.5, nrow(result) + 0.5),
+       ylim = range(prediction_DA[, 1:2], prediction_EA[, 1:2]),
+       ylab = "RMSE of endogenous indicators",
+       main = paste("Prediction error:", technique))
+  graphics::points(x, result$in_sample, pch = 1)
+  graphics::segments(x, result$in_sample, x, result$out_of_sample)
+  graphics::axis(1, at = x, labels = rownames(result), las = 2, cex.axis = 0.8)
+  graphics::legend("topright", c("Out-of-sample", "In-sample"), pch = c(19, 1), bty = "n")
+}
 
 graphics::par(old_par)
