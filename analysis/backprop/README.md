@@ -18,6 +18,7 @@ demo's functions so that there is one implementation.
 | `lam.R` | Sweep of the weight on the measurement loss (structural + lambda * measurement) |
 | `multi.R`, `multi2.R`, `multi3.R`, `recal.R` | Multi-outcome losses on the two data sets |
 | `cbsem_losses.R`, `factor_losses.R`, `factor_chk.R`, `factor.R`, `sim3.R` | Composite backprop vs factor backprop: indicator-variance objectives, checks, data-set comparison, simulation |
+| `hidden.R` | An unmeasured construct (no indicators) learned by composite and factor backprop |
 | `sim_population.R` | Populations and specifications shared by the simulations |
 | `sim.R`, `sim_cb.R`, `simsum.R` | First simulation (composite vs common-factor population) |
 | `sim2.R`, `sim2sum.R`, `sim2tab.R` | Extended simulation (heavy tails, omitted path, collinear blocks) |
@@ -60,6 +61,15 @@ demo's functions so that there is one implementation.
    recovers them (ratio 1.00), and it overstates paths by 7 to 9% when the
    population is a composite. The likelihood version is less stable under
    cross-validation than the least-squares version.
+
+7. **Unmeasured constructs.** A construct with no indicators can be included
+   and its values learned, provided it sits between antecedents and at least
+   two outcomes (with one outcome it is only a relabelled regression). On
+   corporate reputation a single unmeasured construct between the four
+   drivers and COMP / LIKE is identified (one solution from eight starts),
+   replaces eight paths by six, and loses almost no fit or predictive
+   accuracy. Its values are a learned combination of measured scores: it
+   carries no information beyond the measured indicators.
 
 ## Cautions
 

@@ -1,0 +1,55 @@
+===== COMPOSITE BACKPROP with an unmeasured construct 'Reputation': drivers -> Reputation -> COMP, LIKE
+gradient check: 2.15e-09 | converged: TRUE 
+8 random starts: loss range 14.03020526 14.03020526 | min correlation of learned hidden scores with the first solution: 1 
+paths into Reputation:
+ QUAL  PERF  CSOR  ATTR 
+0.488 0.336 0.134 0.175 
+paths out of Reputation:
+ COMP  LIKE 
+0.774 0.748 
+R2 of each outcome construct: full model (8 direct paths) vs hidden construct (4 in + 2 out)
+        COMP  LIKE  CUSA  CUSL
+full   0.606 0.568 0.293 0.562
+hidden 0.599 0.560 0.293 0.562
+loss: full 14.0141 | hidden 14.0302 
+the 8 driver paths: free estimates vs the values implied through Reputation
+            [,1]  [,2]  [,3]  [,4]  [,5]  [,6]  [,7]  [,8]
+free       0.350 0.379 0.025 0.111 0.389 0.135 0.179 0.157
+via_hidden 0.378 0.260 0.104 0.135 0.365 0.251 0.100 0.131
+correlation of the learned Reputation score with the measured constructs:
+      QUAL  PERF  CSOR  ATTR  COMP  LIKE  CUSA  CUSL
+[1,] 0.947 0.888 0.766 0.783 0.774 0.748 0.527 0.558
+first learned values (standardized), cases 1-8: -0.73 1.14 -0.84 0.32 1.19 0.1 0.56 -0.47 
+with a single outcome (COMP): loss 14.0141 equals full-model loss 14.0141 -> the hidden construct is only a relabelled regression
+
+-- DA : indicator RMSE
+                 PLS composite_backprop with_hidden
+in_sample     1.2066             1.2090      1.2129
+out_of_sample 1.2254             1.2228      1.2246
+overfit_pct   1.5556             1.1463      0.9637
+p_vs_PLS          NA             0.4410      0.8181
+       PLS composite_backprop with_hidden
+COMP 0.596              0.586       0.581
+LIKE 0.522              0.539       0.535
+CUSA 0.279              0.279       0.279
+CUSL 0.551              0.550       0.550
+
+-- EA : indicator RMSE
+                 PLS composite_backprop with_hidden
+in_sample     1.2757             1.2741      1.2776
+out_of_sample 1.2931             1.2857      1.2870
+overfit_pct   1.3625             0.9124      0.7329
+p_vs_PLS          NA             0.0737      0.1739
+       PLS composite_backprop with_hidden
+COMP 0.596              0.586       0.581
+LIKE 0.522              0.539       0.535
+CUSA 0.247              0.269       0.266
+CUSL 0.281              0.296       0.298
+
+===== FACTOR BACKPROP with the same unmeasured construct (a latent variable with no indicators)
+least-squares loss: full factor model 1.04376 ( 80 parameters ) | with unmeasured construct 1.07067 ( 78 parameters )
+8 random starts: loss range 1.0706692 1.0739834 | at best loss: 2 | max spread of |std paths| among them: 1e-04 
+standardized paths into and out of the unmeasured factor:
+  QUAL   PERF   CSOR   ATTR   COMP   LIKE 
+ 0.584  0.174 -0.052  0.316  0.902  0.874 
+share of the unmeasured factor's variance explained by the drivers: 0.999887 
