@@ -3,8 +3,8 @@
 options(width=220); source("factor_losses.R"); source("sim_population.R")
 args <- commandArgs(TRUE); REPS <- as.integer(args[1]); OUT <- args[2]; CORES <- as.integer(args[3])
 gsca <- loss_sum(list(loss_structural(), loss_measurement()))
-fitters <- list(PLS_modeA = fit_pls(mmA, sm), BP_gsca = fit_bp(mmA, sm, gsca), A_own = fit_own(mmA, sm), B_reflective = fit_reflective(mmA, sm),
-                C_factor_ULS = fit_factor(mmA, sm, "ULS"), C_factor_ML = fit_factor(mmA, sm, "ML"))
+fitters <- list(PLS_modeA = fit_pls(mmA, sm), composite_backprop = fit_bp(mmA, sm, gsca), A_own = fit_own(mmA, sm), B_reflective = fit_reflective(mmA, sm),
+                factor_backprop = fit_factor(mmA, sm, "ULS"), factor_backprop_ML = fit_factor(mmA, sm, "ML"))
 one <- function(pop, n) { d <- draw(pop, n); test <- draw(pop, 3000); out <- list()
   for (m in names(fitters)) { f <- tryCatch(fitters[[m]](d), error = function(e) NULL)
     out[[m]] <- if (is.null(f)) NULL else { sg <- if (is.null(f$Sig)) sign(colSums(cor_loadings(f$net, f$W))) else rep(1, J)

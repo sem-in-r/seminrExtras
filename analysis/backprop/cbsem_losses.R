@@ -18,8 +18,9 @@ cb_forward <- function(v, s) { p <- cb_unpack(v, s); Tm <- solve(diag(s$J) - p$B
 # minimum-residual factor criterion, i.e. it maximises the covariance explained by the factors).
 cb_loss <- function(v, s, type = "ML") tryCatch({ f <- cb_forward(v, s)
   if (type == "ULS") return(sum((s$Sm - f$Sig)^2) / 2)
-  ld <- determinant(f$Sig); if (ld$sign <= 0 || rcond(f$Sig) < 1e-12) return(1e10)
-  as.numeric(ld$modulus) + sum(diag(solve(f$Sig, s$Sm))) - as.numeric(determinant(s$Sm)$modulus) - nrow(s$M) }, error = function(e) 1e10)
+  ld <- determinant(f$Sig); if (ld$sign <= 0 || rcond(f$Sig) < 1e-10) return(1e10)
+  Fml <- as.numeric(ld$modulus) + sum(diag(solve(f$Sig, s$Sm))) - as.numeric(determinant(s$Sm)$modulus) - nrow(s$M)
+  if (!is.finite(Fml) || Fml < -1e-8) 1e10 else Fml }, error = function(e) 1e10)   # F >= 0 in exact arithmetic
 cb_grad <- function(v, s, type = "ML") { f <- cb_forward(v, s); p <- f$p
   G <- if (type == "ULS") f$Sig - s$Sm else { Si <- solve(f$Sig); Si - Si %*% s$Sm %*% Si }   # dF/dSigma
   dLam <- 2 * G %*% p$Lam %*% f$Phi                  # Sigma = Lam Phi Lam' + Theta

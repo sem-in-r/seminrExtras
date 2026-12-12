@@ -1,0 +1,69 @@
+factor 100 done in 21 s
+composite 100 done in 28 s
+factor 300 done in 31 s
+composite 300 done in 34 s
+factor 1000 done in 65 s
+composite 1000 done in 67 s
+
+USABLE share
+  scenario       pop    n PLS_modeA composite_backprop A_own B_reflective factor_backprop factor_backprop_ML PLSc
+1     base    factor  100         1                  1     1            1               1                  1    1
+2     base composite  100         1                  1     1            1               1                  1    1
+3     base    factor  300         1                  1     1            1               1                  1    1
+4     base composite  300         1                  1     1            1               1                  1    1
+5     base    factor 1000         1                  1     1            1               1                  1    1
+6     base composite 1000         1                  1     1            1               1                  1    1
+
+BIAS: mean |median estimate - true path| over the 5 paths
+  scenario       pop    n PLS_modeA composite_backprop A_own B_reflective factor_backprop factor_backprop_ML  PLSc
+1     base    factor  100     0.064              0.068 0.077        0.066           0.008              0.008 0.009
+2     base composite  100     0.011              0.011 0.028        0.010           0.197              0.144 0.186
+3     base    factor  300     0.068              0.070 0.074        0.069           0.007              0.006 0.008
+4     base composite  300     0.007              0.013 0.034        0.012           0.178              0.130 0.158
+5     base    factor 1000     0.071              0.072 0.074        0.072           0.003              0.003 0.003
+6     base composite 1000     0.006              0.012 0.031        0.012           0.194              0.141 0.166
+
+MEDIAN path estimates relative to truth (1 = unbiased; < 1 = attenuated), averaged over paths
+  scenario       pop    n PLS_modeA composite_backprop A_own B_reflective factor_backprop factor_backprop_ML  PLSc
+1     base    factor  100     0.866              0.850 0.827        0.860           1.010              1.010 1.016
+2     base composite  100     1.003              0.978 0.931        0.987           1.080              1.092 1.130
+3     base    factor  300     0.863              0.854 0.844        0.853           1.010              1.004 1.020
+4     base composite  300     0.998              0.976 0.941        0.978           1.091              1.104 1.132
+5     base    factor 1000     0.845              0.842 0.835        0.842           1.001              0.995 0.998
+6     base composite 1000     0.988              0.973 0.935        0.973           1.070              1.092 1.117
+
+ACCURACY: median absolute error of a path estimate
+  scenario       pop    n PLS_modeA composite_backprop A_own B_reflective factor_backprop factor_backprop_ML  PLSc
+1     base    factor  100     0.086              0.089 0.095        0.089           0.097              0.094 0.093
+2     base composite  100     0.057              0.060 0.066        0.061           0.213              0.172 0.205
+3     base    factor  300     0.072              0.073 0.076        0.073           0.053              0.051 0.053
+4     base composite  300     0.033              0.037 0.045        0.036           0.195              0.142 0.175
+5     base    factor 1000     0.077              0.078 0.081        0.079           0.030              0.030 0.031
+6     base composite 1000     0.018              0.021 0.035        0.021           0.195              0.147 0.172
+
+Mean standardized loading (factor population truth: 0.65)
+  scenario       pop    n PLS_modeA composite_backprop A_own B_reflective factor_backprop factor_backprop_ML  PLSc
+1     base    factor  100     0.742              0.746 0.747        0.745           0.644              0.647 0.638
+2     base composite  100     0.676              0.688 0.696        0.685           0.558              0.550 0.552
+3     base    factor  300     0.746              0.747 0.748        0.747           0.648              0.648 0.646
+4     base composite  300     0.677              0.688 0.696        0.685           0.556              0.547 0.552
+5     base    factor 1000     0.747              0.749 0.750        0.748           0.649              0.650 0.649
+6     base composite 1000     0.680              0.690 0.698        0.688           0.559              0.549 0.556
+
+DA prediction: % excess RMSE over the population-optimal rule
+  scenario       pop    n PLS_modeA composite_backprop A_own B_reflective factor_backprop factor_backprop_ML  PLSc
+1     base    factor  100     1.229              1.239 1.262        1.250           1.265              1.196 1.403
+2     base composite  100     1.355              1.585 2.210        1.439           1.275              1.377 1.264
+3     base    factor  300     0.463              0.483 0.531        0.466           0.389              0.364 0.441
+4     base composite  300     0.619              0.893 1.539        0.715           0.474              0.551 0.448
+5     base    factor 1000     0.215              0.244 0.296        0.219           0.112              0.104 0.128
+6     base composite 1000     0.375              0.668 1.325        0.478           0.194              0.283 0.169
+
+EA prediction: % excess RMSE over the population-optimal rule
+  scenario       pop    n PLS_modeA composite_backprop A_own B_reflective factor_backprop factor_backprop_ML  PLSc
+1     base    factor  100     0.925              0.932 0.951        0.935           0.949              0.894 1.052
+2     base composite  100     1.034              1.201 1.566        1.074           1.025              1.096 1.099
+3     base    factor  300     0.361              0.379 0.408        0.362           0.297              0.281 0.339
+4     base composite  300     0.447              0.657 1.046        0.510           0.361              0.438 0.411
+5     base    factor 1000     0.166              0.191 0.223        0.168           0.082              0.076 0.094
+6     base composite 1000     0.264              0.494 0.888        0.336           0.158              0.237 0.193

@@ -17,6 +17,8 @@ demo's functions so that there is one implementation.
 | `cbsem_bp.R` | CB-SEM maximum likelihood by backprop, compared with lavaan |
 | `lam.R` | Sweep of the weight on the measurement loss (structural + lambda * measurement) |
 | `multi.R`, `multi2.R`, `multi3.R`, `recal.R` | Multi-outcome losses on the two data sets |
+| `cbsem_losses.R`, `factor_losses.R`, `factor_chk.R`, `factor.R`, `sim3.R` | Composite backprop vs factor backprop: indicator-variance objectives, checks, data-set comparison, simulation |
+| `sim_population.R` | Populations and specifications shared by the simulations |
 | `sim.R`, `sim_cb.R`, `simsum.R` | First simulation (composite vs common-factor population) |
 | `sim2.R`, `sim2sum.R`, `sim2tab.R` | Extended simulation (heavy tails, omitted path, collinear blocks) |
 | `results/` | Saved outputs and logs of the runs reported below |
@@ -46,6 +48,18 @@ demo's functions so that there is one implementation.
    prediction losses help only for earliest-antecedent prediction on ECSI, and
    that gain is reproduced by re-estimating the prediction loadings of an
    ordinary PLS fit (`recal.R`), with no retraining.
+
+6. **Composite backprop and factor backprop.** *Composite backprop* is the
+   GSCA-type loss (constructs are weighted sums of indicators). *Factor
+   backprop* is a common-factor model with unique variances fitted by least
+   squares on the indicator covariances; it equals lavaan's ULS solution on
+   corporate reputation. Maximising indicator variance with a composite
+   (own block, or own block plus downstream indicators) does not give factor
+   estimates: paths stay attenuated to about 0.84 of the truth in a factor
+   population, exactly like PLS and GSCA. Only the model with unique variances
+   recovers them (ratio 1.00), and it overstates paths by 7 to 9% when the
+   population is a composite. The likelihood version is less stable under
+   cross-validation than the least-squares version.
 
 ## Cautions
 
