@@ -36,7 +36,7 @@ demo's functions so that there is one implementation.
    5 df) and with an omitted structural path. With collinear blocks all
    methods are close.
 3. **Prediction barely separates the methods.** Every method is within about
-   3% of the population-optimal rule at n = 100 and within about 1.5% from
+   3.5% of the population-optimal rule at n = 100 and within about 1.7% from
    n = 300. Small samples favour Mode A and a GSCA-type loss; large samples
    favour the structural loss and Mode B.
 4. **A cross-validated loss weight is not worth it.** Tuning lambda by inner
