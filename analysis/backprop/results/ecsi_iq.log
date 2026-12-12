@@ -1,0 +1,331 @@
+
+
+################ ECSI, original model ################
+-- backprop checks
+$max_gradient_error
+           W            B            L 
+2.914902e-09 1.370584e-09 2.201611e-09 
+
+$convergence
+             BP_structural      BP_gsca
+epochs        3.090000e+02 3.080000e+02
+converged     1.000000e+00 1.000000e+00
+loss          3.559359e+00 1.346760e+01
+max_gradient  7.548432e-08 9.952905e-08
+
+$random_start_loss_range
+     BP_structural BP_gsca
+[1,]      3.559359 13.4676
+[2,]      3.559359 13.4676
+
+-- paths
+                            PLS_modeA PLS_modeB BP_structural BP_gsca  CBSEM
+Image -> Expectation            0.505     0.503         0.513   0.507  0.986
+Image -> Satisfaction           0.179     0.191         0.170   0.177  1.297
+Image -> Loyalty                0.196     0.153         0.157   0.190 -2.456
+Expectation -> Quality          0.557     0.558         0.559   0.556  0.997
+Expectation -> Value            0.050     0.027         0.027   0.045  3.804
+Expectation -> Satisfaction     0.063     0.034         0.031   0.058  1.977
+Quality -> Value                0.558     0.600         0.601   0.564 -3.118
+Quality -> Satisfaction         0.512     0.511         0.528   0.513 -2.310
+Value -> Satisfaction           0.195     0.212         0.217   0.202  0.008
+Satisfaction -> Complaints      0.528     0.549         0.549   0.535  0.592
+Satisfaction -> Loyalty         0.485     0.539         0.536   0.496  3.276
+Complaints -> Loyalty           0.067     0.075         0.081   0.062 -0.014
+-- R2
+             PLS_modeA PLS_modeB BP_structural BP_gsca CBSEM
+Expectation      0.255     0.253         0.263   0.257 0.972
+Quality          0.310     0.312         0.312   0.309 0.994
+Value            0.345     0.379         0.379   0.348 0.540
+Satisfaction     0.681     0.696         0.693   0.684 0.997
+Complaints       0.279     0.301         0.301   0.286 0.351
+Loyalty          0.457     0.491         0.491   0.461 0.965
+TOTAL            2.327     2.433         2.441   2.345 4.819
+-- CB-SEM fit
+ chisq.scaled            df pvalue.scaled    cfi.robust    tli.robust  rmsea.robust          srmr 
+      442.874       241.000         0.000         0.899         0.884         0.066         0.056 
+largest CB-SEM factor correlation: 0.997 
+-- prediction checks
+$predict_check
+[1] 0
+
+$backprop_always_converged
+[1] TRUE
+
+$share_unscored
+[1] 0.2
+
+-- DA
+              in_sample out_of_sample overfit_pct
+PLS_modeA         1.690         1.711       1.256
+PLS_modeB         1.683         1.710       1.590
+BP_structural     1.682         1.711       1.736
+BP_gsca           1.688         1.710       1.269
+CBSEM             1.689         1.708       1.159
+LM                1.657         1.725       4.116
+-- EA
+              in_sample out_of_sample overfit_pct
+PLS_modeA         1.748         1.760       0.701
+PLS_modeB         1.751         1.767       0.931
+BP_structural     1.754         1.773       1.061
+BP_gsca           1.748         1.760       0.682
+CBSEM             1.682         1.701       1.146
+LM                1.646         1.705       3.606
+-- paired tests vs PLS Mode A: DA
+              loss_difference       t p_value
+PLS_modeB             -0.0070 -0.7303  0.4659
+BP_structural         -0.0005 -0.0508  0.9596
+BP_gsca               -0.0038 -1.6537  0.0995
+CBSEM                 -0.0094 -1.0989  0.2729
+LM                     0.0438  1.6999  0.0904
+-- EA
+              loss_difference       t p_value
+PLS_modeB              0.0243  3.0539  0.0025
+BP_structural          0.0466  3.2408  0.0014
+BP_gsca                0.0000 -0.0213  0.9831
+CBSEM                 -0.1963 -3.5636  0.0004
+LM                    -0.1845 -3.2122  0.0015
+-- scale-score R2 out of sample, DA
+             PLS_modeA PLS_modeB BP_structural BP_gsca CBSEM    LM
+Expectation      0.241     0.217         0.198   0.242 0.238 0.198
+Quality          0.278     0.273         0.273   0.278 0.273 0.271
+Value            0.312     0.314         0.313   0.312 0.327 0.298
+Satisfaction     0.666     0.675         0.671   0.668 0.666 0.674
+Complaints       0.280     0.294         0.294   0.285 0.288 0.289
+Loyalty          0.311     0.320         0.320   0.314 0.319 0.316
+-- overfit (in minus out), DA
+             PLS_modeA PLS_modeB BP_structural BP_gsca CBSEM    LM
+Expectation      0.018     0.042         0.069   0.019 0.016 0.073
+Quality          0.017     0.023         0.023   0.016 0.019 0.026
+Value            0.023     0.029         0.030   0.023 0.012 0.066
+Satisfaction     0.020     0.028         0.030   0.020 0.015 0.058
+Complaints       0.005     0.008         0.008   0.006 0.005 0.022
+Loyalty          0.023     0.026         0.027   0.024 0.018 0.069
+-- scale-score R2 out of sample, EA
+             PLS_modeA PLS_modeB BP_structural BP_gsca CBSEM    LM
+Expectation      0.241     0.217         0.198   0.242 0.238 0.198
+Quality          0.356     0.347         0.348   0.356 0.567 0.554
+Value            0.153     0.144         0.143   0.153 0.235 0.229
+Satisfaction     0.391     0.379         0.355   0.389 0.468 0.447
+Complaints       0.164     0.172         0.154   0.164 0.246 0.248
+Loyalty          0.211     0.193         0.184   0.212 0.225 0.217
+-- bootstrap: share failed
+    PLS_modeA     PLS_modeB BP_structural       BP_gsca         CBSEM 
+        0.000         0.000         0.000         0.000         0.335 
+-- path SE
+                            PLS_modeA PLS_modeB BP_structural BP_gsca  CBSEM
+Image -> Expectation            0.055     0.054         0.052   0.057  0.035
+Image -> Satisfaction           0.054     0.057         0.072   0.053  2.598
+Image -> Loyalty                0.072     0.074         0.086   0.075  4.917
+Expectation -> Quality          0.055     0.058         0.058   0.056  0.032
+Expectation -> Value            0.086     0.087         0.092   0.088 18.695
+Expectation -> Satisfaction     0.051     0.050         0.053   0.051  7.257
+Quality -> Value                0.084     0.084         0.087   0.086 18.708
+Quality -> Satisfaction         0.065     0.070         0.079   0.068  6.529
+Value -> Satisfaction           0.058     0.062         0.065   0.060  0.878
+Satisfaction -> Complaints      0.052     0.052         0.052   0.052  0.054
+Satisfaction -> Loyalty         0.080     0.078         0.082   0.084  4.919
+Complaints -> Loyalty           0.061     0.061         0.060   0.061  0.077
+-- SE ratio vs PLS Mode A
+    PLS_modeA     PLS_modeB BP_structural       BP_gsca         CBSEM 
+         1.00          1.02          1.09          1.02         73.24 
+-- t
+                            PLS_modeA PLS_modeB BP_structural BP_gsca CBSEM
+Image -> Expectation             9.19      9.37          9.83    8.86 28.29
+Image -> Satisfaction            3.33      3.33          2.37    3.33  0.50
+Image -> Loyalty                 2.72      2.08          1.83    2.53 -0.50
+Expectation -> Quality          10.18      9.55          9.65   10.01 31.16
+Expectation -> Value             0.58      0.31          0.29    0.52  0.20
+Expectation -> Satisfaction      1.23      0.68          0.58    1.14  0.27
+Quality -> Value                 6.63      7.17          6.91    6.53 -0.17
+Quality -> Satisfaction          7.82      7.30          6.72    7.49 -0.35
+Value -> Satisfaction            3.36      3.39          3.33    3.37  0.01
+Satisfaction -> Complaints      10.18     10.61         10.60   10.27 10.88
+Satisfaction -> Loyalty          6.10      6.88          6.50    5.90  0.67
+Complaints -> Loyalty            1.10      1.24          1.35    1.01 -0.18
+
+
+################ ECSI, revised model ################
+-- backprop checks
+$max_gradient_error
+           W            B            L 
+3.344137e-09 1.443518e-09 1.393416e-09 
+
+$convergence
+             BP_structural      BP_gsca
+epochs        3.090000e+02 3.080000e+02
+converged     1.000000e+00 1.000000e+00
+loss          3.268754e+00 1.317300e+01
+max_gradient  9.549848e-08 8.773728e-08
+
+$random_start_loss_range
+     BP_structural BP_gsca
+[1,]      3.268754  13.173
+[2,]      3.268754  13.173
+
+-- paths
+                            PLS_modeA PLS_modeB BP_structural BP_gsca  CBSEM
+Image -> Expectation            0.505     0.503         0.511   0.508  0.833
+Image -> Quality                0.629     0.634         0.641   0.633  0.874
+Image -> Satisfaction           0.180     0.191         0.185   0.180  1.862
+Image -> Loyalty                0.193     0.150         0.153   0.189 -2.287
+Expectation -> Quality          0.239     0.242         0.230   0.234  0.136
+Expectation -> Value            0.050     0.025         0.020   0.042 -0.211
+Expectation -> Satisfaction     0.063     0.038         0.043   0.059  0.134
+Quality -> Value                0.558     0.603         0.605   0.567  0.866
+Quality -> Satisfaction         0.510     0.498         0.493   0.508 -1.088
+Value -> Satisfaction           0.195     0.217         0.222   0.202  0.117
+Satisfaction -> Complaints      0.528     0.549         0.549   0.535  0.594
+Satisfaction -> Loyalty         0.487     0.542         0.539   0.497  3.104
+Complaints -> Loyalty           0.067     0.075         0.076   0.062 -0.013
+-- R2
+             PLS_modeA PLS_modeB BP_structural BP_gsca CBSEM
+Expectation      0.255     0.253         0.261   0.258 0.694
+Quality          0.605     0.615         0.614   0.606 0.979
+Value            0.345     0.380         0.380   0.349 0.478
+Satisfaction     0.680     0.688         0.685   0.684 0.986
+Complaints       0.279     0.301         0.301   0.286 0.352
+Loyalty          0.457     0.491         0.491   0.460 0.953
+TOTAL            2.621     2.729         2.731   2.643 4.443
+-- CB-SEM fit
+ chisq.scaled            df pvalue.scaled    cfi.robust    tli.robust  rmsea.robust          srmr 
+      444.436       240.000         0.000         0.899         0.884         0.066         0.056 
+largest CB-SEM factor correlation: 0.987 
+-- prediction checks
+$predict_check
+[1] 0
+
+$backprop_always_converged
+[1] TRUE
+
+$share_unscored
+[1] 0.1333333
+
+-- DA
+              in_sample out_of_sample overfit_pct
+PLS_modeA         1.626         1.647       1.279
+PLS_modeB         1.618         1.645       1.638
+BP_structural     1.619         1.646       1.692
+BP_gsca           1.625         1.646       1.311
+CBSEM             1.624         1.645       1.312
+LM                1.571         1.652       5.175
+-- EA
+              in_sample out_of_sample overfit_pct
+PLS_modeA         1.680         1.697       0.972
+PLS_modeB         1.678         1.704       1.545
+BP_structural     1.679         1.706       1.603
+BP_gsca           1.680         1.697       0.999
+CBSEM             1.678         1.698       1.175
+LM                1.643         1.701       3.525
+-- paired tests vs PLS Mode A: DA
+              loss_difference       t p_value
+PLS_modeB             -0.0077 -0.7218  0.4711
+BP_structural         -0.0030 -0.2780  0.7812
+BP_gsca               -0.0033 -1.5581  0.1205
+CBSEM                 -0.0033 -0.3674  0.7137
+LM                     0.0210  0.7311  0.4654
+-- EA
+              loss_difference      t p_value
+PLS_modeB              0.0300 2.1240  0.0347
+BP_structural          0.0345 2.1112  0.0357
+BP_gsca                0.0010 0.6631  0.5079
+CBSEM                  0.0060 0.4510  0.6524
+LM                     0.0152 0.6128  0.5406
+-- scale-score R2 out of sample, DA
+             PLS_modeA PLS_modeB BP_structural BP_gsca CBSEM    LM
+Expectation      0.249     0.231         0.229   0.248 0.244 0.203
+Quality          0.593     0.587         0.581   0.591 0.585 0.580
+Value            0.328     0.332         0.332   0.329 0.333 0.319
+Satisfaction     0.652     0.663         0.661   0.655 0.658 0.671
+Complaints       0.266     0.281         0.281   0.272 0.276 0.275
+Loyalty          0.332     0.338         0.339   0.334 0.336 0.335
+-- overfit (in minus out), DA
+             PLS_modeA PLS_modeB BP_structural BP_gsca CBSEM    LM
+Expectation      0.017     0.035         0.039   0.018 0.017 0.067
+Quality          0.015     0.027         0.030   0.015 0.021 0.044
+Value            0.023     0.029         0.029   0.024 0.021 0.069
+Satisfaction     0.018     0.021         0.020   0.018 0.014 0.054
+Complaints       0.006     0.010         0.010   0.007 0.006 0.025
+Loyalty          0.020     0.023         0.023   0.022 0.017 0.067
+-- scale-score R2 out of sample, EA
+             PLS_modeA PLS_modeB BP_structural BP_gsca CBSEM    LM
+Expectation      0.249     0.231         0.229   0.248 0.244 0.203
+Quality          0.561     0.547         0.542   0.559 0.553 0.545
+Value            0.248     0.239         0.240   0.249 0.242 0.216
+Satisfaction     0.475     0.457         0.455   0.474 0.474 0.451
+Complaints       0.209     0.218         0.212   0.209 0.232 0.236
+Loyalty          0.234     0.224         0.225   0.235 0.234 0.230
+-- bootstrap: share failed
+    PLS_modeA     PLS_modeB BP_structural       BP_gsca         CBSEM 
+          0.0           0.0           0.0           0.0           0.4 
+-- path SE
+                            PLS_modeA PLS_modeB BP_structural BP_gsca  CBSEM
+Image -> Expectation            0.055     0.054         0.054   0.057  0.111
+Image -> Quality                0.053     0.058         0.060   0.054  1.502
+Image -> Satisfaction           0.054     0.058         0.063   0.054  5.117
+Image -> Loyalty                0.072     0.072         0.078   0.074  6.781
+Expectation -> Quality          0.063     0.069         0.073   0.064  1.502
+Expectation -> Value            0.086     0.087         0.090   0.088 13.508
+Expectation -> Satisfaction     0.051     0.050         0.053   0.051  5.589
+Quality -> Value                0.084     0.083         0.085   0.086 13.493
+Quality -> Satisfaction         0.066     0.071         0.077   0.069  8.215
+Value -> Satisfaction           0.058     0.064         0.066   0.060  0.601
+Satisfaction -> Complaints      0.052     0.052         0.052   0.052  0.050
+Satisfaction -> Loyalty         0.080     0.078         0.080   0.083  6.759
+Complaints -> Loyalty           0.061     0.061         0.062   0.061  0.075
+-- SE ratio vs PLS Mode A
+    PLS_modeA     PLS_modeB BP_structural       BP_gsca         CBSEM 
+         1.00          1.03          1.07          1.02         68.51 
+-- t
+                            PLS_modeA PLS_modeB BP_structural BP_gsca CBSEM
+Image -> Expectation             9.16      9.27          9.43    8.94  7.53
+Image -> Quality                11.98     10.98         10.65   11.67  0.58
+Image -> Satisfaction            3.32      3.29          2.94    3.32  0.36
+Image -> Loyalty                 2.69      2.08          1.97    2.53 -0.34
+Expectation -> Quality           3.80      3.48          3.13    3.63  0.09
+Expectation -> Value             0.58      0.28          0.22    0.48 -0.02
+Expectation -> Satisfaction      1.23      0.76          0.83    1.16  0.02
+Quality -> Value                 6.63      7.22          7.08    6.62  0.06
+Quality -> Satisfaction          7.69      7.02          6.41    7.34 -0.13
+Value -> Satisfaction            3.36      3.42          3.36    3.36  0.20
+Satisfaction -> Complaints      10.18     10.62         10.62   10.27 11.83
+Satisfaction -> Loyalty          6.12      6.97          6.75    5.98  0.46
+Complaints -> Loyalty            1.11      1.23          1.22    1.01 -0.17
+
+
+################ revised model, further methods (10-fold x 5, all cases) ################
+-- DA indicator RMSE
+                 PLS composite_backprop factor_backprop hidden3_specified linear_upstream
+in_sample     1.6504             1.6489          1.6487            1.6489          1.6401
+out_of_sample 1.6716             1.6705          1.6704            1.6709          1.6717
+overfit_pct   1.2804             1.3112          1.3172            1.3327          1.9287
+p_vs_PLS          NA             0.1077          0.6183            0.3930          0.9683
+               PLS composite_backprop factor_backprop hidden3_specified linear_upstream
+Expectation  0.235              0.234           0.228             0.229           0.234
+Quality      0.575              0.573           0.568             0.573           0.573
+Value        0.308              0.310           0.311             0.310           0.300
+Satisfaction 0.657              0.659           0.659             0.659           0.659
+Complaints   0.273              0.279           0.281             0.279           0.297
+Loyalty      0.316              0.318           0.321             0.318           0.320
+-- EA indicator RMSE
+                 PLS composite_backprop factor_backprop hidden3_specified linear_upstream
+in_sample     1.7071             1.7069          1.7048            1.7069          1.7058
+out_of_sample 1.7240             1.7242          1.7251            1.7247          1.7239
+overfit_pct   0.9861             1.0140          1.1904            1.0447          1.0610
+p_vs_PLS          NA             0.5635          0.7794            0.3255          0.9551
+               PLS composite_backprop factor_backprop hidden3_specified linear_upstream
+Expectation  0.235              0.234           0.228             0.229           0.234
+Quality      0.537              0.535           0.527             0.534           0.535
+Value        0.234              0.234           0.231             0.234           0.232
+Satisfaction 0.459              0.458           0.453             0.458           0.457
+Complaints   0.210              0.210           0.231             0.210           0.219
+Loyalty      0.226              0.226           0.225             0.226           0.225
+factor backprop: largest factor correlation 0.984 | largest |std path| 3.21 
+remaining unspecified paths, largest first:
+                      path coefficient
+     Quality -> Complaints       0.265
+          Value -> Loyalty       0.193
+        Quality -> Loyalty      -0.168
+            Image -> Value       0.148
+       Image -> Complaints       0.125
+ Expectation -> Complaints      -0.094

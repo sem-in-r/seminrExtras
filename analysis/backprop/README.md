@@ -21,6 +21,7 @@ demo's functions so that there is one implementation.
 | `hidden.R`, `hidden_hoc.R` | An unmeasured construct (no indicators) learned by composite and factor backprop; comparison with a higher-order construct |
 | `cmb_endo.R` | Simulations: unmeasured method factor (common method bias) and unmeasured confounder (endogeneity) |
 | `graph_losses.R`, `graph.R`, `graph_sim.R` | Graphs of empty constructs (hidden units, linear or nonlinear, fed by constructs or indicators); cross-validation and planted-effect simulation |
+| `ecsi_iq.R` | ECSI with Image -> Quality added: full method comparison, original vs revised |
 | `sim_population.R` | Populations and specifications shared by the simulations |
 | `sim.R`, `sim_cb.R`, `simsum.R` | First simulation (composite vs common-factor population) |
 | `sim2.R`, `sim2sum.R`, `sim2tab.R` | Extended simulation (heavy tails, omitted path, collinear blocks) |
