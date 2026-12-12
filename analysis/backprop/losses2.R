@@ -75,6 +75,7 @@ fit_bp_tuned <- function(mm, sm, lambdas = c(0, 0.25, 1, 4), inner_folds = 5) fu
   out }
 lab_predict <- function(fit, newdata, technique) { net <- fit$net; items <- rownames(net$mm_mask)
   X <- sweep(sweep(as.matrix(newdata[, items]), 2, net$meanData[items]), 2, net$sdData[items], "/")
+  if (!is.null(fit$Sig)) { Xh <- cb_predict(fit, X, technique); return(sweep(sweep(Xh, 2, net$sdData[items], "*"), 2, net$meanData[items], "+")) }
   H <- X %*% fit$W
   P <- if (technique == "DA") H %*% fit$B else { S <- diag(as.numeric(!colnames(H) %in% net$endogenous)); H %*% S %*% solve(diag(ncol(H)) - fit$B) }
   Lp <- fit[[paste0("Lp_", technique)]]; if (is.null(Lp)) Lp <- fit$Lp
