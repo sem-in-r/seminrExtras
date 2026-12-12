@@ -9,15 +9,14 @@ hidden_fit <- function(net, loss_fn, from, to, start_jitter = 0) {
   mW <- net$mm_mask; mL <- net$mm_mask; mB <- net$sm_mask; block <- mB & FALSE; block[from, to] <- TRUE
   stopifnot(all(mB[from, to])); mB <- mB & !block
   n <- c(W = sum(mW), B = sum(mB), L = sum(mL), a = length(from), b = length(to))
-  unpack <- function(v) { p <- split(v, rep(names(n), n)); W <- mW * 0; W[mW] <- p$W; B <- mB * 0; B[mB] <- p$B; L <- mL * 0; L[mL] <- p$L
+  unpack <- function(v) { p <- split(v, factor(rep(names(n), n), levels = names(n))); W <- mW * 0; W[mW] <- p$W; B <- mB * 0; B[mB] <- p$B; L <- mL * 0; L[mL] <- p$L
     list(W = W, B = B, L = L, a = p$a, b = p$b) }
   full <- function(p) { B <- p$B; B[from, to] <- outer(p$a, p$b); list(W = p$W, B = B, L = p$L) }
   f <- function(v) loss_and_gradient(full(unpack(v)), net, loss_fn)$loss
   g <- function(v) { p <- unpack(v); G <- loss_and_gradient(full(p), net, loss_fn)$grad; Gb <- G$B[from, to, drop = FALSE]
-    out <- c(W = G$W[mW], B = G$B[mB], L = G$L[mL], a = drop(Gb %*% p$b), b = drop(t(Gb) %*% p$a))
-    out[order(match(sub("[0-9]+$", "", names(out)), names(n)))] }
+    unlist(list(W = G$W[mW], B = G$B[mB], L = G$L[mL], a = unname(drop(Gb %*% p$b)), b = unname(drop(t(Gb) %*% p$a)))[names(n)], use.names = FALSE) }   # same group order as the parameter vector
   v0 <- c(rep(1, n["W"]), rep(0.2, n["B"]), rep(0.5, n["L"]), rep(0.4, n["a"]), rep(0.4, n["b"])); names(v0) <- rep(names(n), n)
-  v0 <- v0[order(names(v0))]; n <- n[order(names(n))]            # split() returns groups in alphabetical order
+  n <- n[sort(names(n), method = "radix")]; v0 <- v0[order(match(names(v0), names(n)))]   # split() orders groups by sort(); fix that order explicitly (locale-independent)
   if (start_jitter > 0) v0 <- v0 * runif(length(v0), 1 - start_jitter, 1 + start_jitter)
   o <- optim(v0, f, g, method = "BFGS", control = list(maxit = 20000, reltol = 1e-15))
   p <- unpack(o$par); W <- p$W / rep(scores_of(p$W, net)$sds, each = nrow(p$W)); H <- net$X %*% W

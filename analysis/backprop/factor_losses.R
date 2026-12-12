@@ -11,7 +11,6 @@ fit_own <- function(mm, sm) refit_ols(fit_bp(mm, sm, loss_measurement(), free_lo
 #     constructs, by the score predicted from the antecedents, with one set of loadings:
 #     ||X - H L'||^2 + ||X_endo - (H B) L'||^2
 loss_reflective <- function() loss_sum(list(loss_measurement(), loss_item_DA()))
-fit_reflective <- function(mm, sm) function(d) { f <- fit_bp(mm, sm, loss_reflective(), free_loadings = TRUE)(d)
-  net <- f$net; fl <- train(net, loss_reflective(), start = start_pred(net)); f$Lp <- fl$L; f }
+fit_reflective <- function(mm, sm) fit_bp(mm, sm, loss_reflective(), free_loadings = TRUE)
 # (C) True common factor model with unique variances, least squares (ULS) or likelihood (ML)
 fit_factor <- function(mm, sm, type) function(d) cb_fit(suppressMessages(estimate_pls(d, mm, sm)), type)
