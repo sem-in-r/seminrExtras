@@ -1,0 +1,7 @@
+n= 100  true C1->C4 = 0.0 | reject at 5%: in-sample t 0.045 | CV paired (one-sided) 0.000 | CV gain > 0 in 0.165 of samples | mean CV gain -0.0094
+n= 100  true C1->C4 = 0.1 | reject at 5%: in-sample t 0.190 | CV paired (one-sided) 0.015 | CV gain > 0 in 0.440 of samples | mean CV gain 0.0002
+n= 100  true C1->C4 = 0.2 | reject at 5%: in-sample t 0.660 | CV paired (one-sided) 0.165 | CV gain > 0 in 0.790 of samples | mean CV gain 0.0231
+n= 300  true C1->C4 = 0.0 | reject at 5%: in-sample t 0.030 | CV paired (one-sided) 0.000 | CV gain > 0 in 0.195 of samples | mean CV gain -0.0026
+n= 300  true C1->C4 = 0.1 | reject at 5%: in-sample t 0.460 | CV paired (one-sided) 0.055 | CV gain > 0 in 0.695 of samples | mean CV gain 0.0043
+n= 300  true C1->C4 = 0.2 | reject at 5%: in-sample t 0.990 | CV paired (one-sided) 0.710 | CV gain > 0 in 1.000 of samples | mean CV gain 0.0274
+seconds: 54 

@@ -1,0 +1,33 @@
+
+===== original model
+                   Expectation Quality Value Satisfaction Complaints Loyalty
+total_effect_model       0.505   0.281 0.182        0.390      0.206   0.399
+cor_with_Image           0.505   0.749 0.509        0.693      0.475   0.564
+omitted                  0.000   0.468 0.327        0.303      0.269   0.165
+omitted_by_formula       0.000   0.468 0.327        0.303      0.269   0.165
+cov_Image_resid          0.000   0.468 0.066        0.000      0.109   0.000
+in-sample EA RMSE of PLS: direct 1.7683 | formula 1.7683 | recalibrated (formula: regression of each item on the Image score) 1.7043 
+MSE gain of recalibration: 0.2222 | part due to omitted construct-level total effects (l_x d_k)^2: 0.2269 
+ by block: Expectation      Quality        Value Satisfaction   Complaints      Loyalty 
+      0.0009       0.1280       0.0361       0.0254       0.0197       0.0122 
+
+===== revised model
+                   Expectation Quality Value Satisfaction Complaints Loyalty
+total_effect_model       0.505    0.75 0.444        0.681      0.359   0.549
+cor_with_Image           0.505    0.75 0.509        0.693      0.475   0.563
+omitted                  0.000    0.00 0.065        0.013      0.116   0.014
+omitted_by_formula       0.000    0.00 0.065        0.013      0.116   0.014
+cov_Image_resid          0.000    0.00 0.065        0.000      0.109   0.000
+in-sample EA RMSE of PLS: direct 1.7071 | formula 1.7071 | recalibrated (formula: regression of each item on the Image score) 1.7042 
+MSE gain of recalibration: 0.0099 | part due to omitted construct-level total effects (l_x d_k)^2: 0.0053 
+ by block: Expectation      Quality        Value Satisfaction   Complaints      Loyalty 
+      0.0008       0.0018       0.0022       0.0009       0.0036       0.0005 
+
+predicted share of the in-sample recalibration gain (MSE) removed by adding Image -> Quality: 0.955 
+  of which Quality block: 0.568 
+
+10-fold x 5 CV (seed 123, as recal.R), EA indicator RMSE
+          PLS_orig PLS_orig_recal PLS_rev PLS_rev_recal
+in_sample   1.7683         1.7043  1.7071        1.7042
+out         1.7814         1.7242  1.7240        1.7237
+out-of-sample share of the recalibration gain (MSE) removed by the added path: 1.004 | max |pred difference| recal orig vs recal revised (in-sample): 0.0791 

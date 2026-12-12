@@ -1,0 +1,25 @@
+===== Task 5: what tanh hidden units can represent
+in-sample R2 (linear part + m tanh units with bias; best of 3 starts)
+                  [,1]  [,2]  [,3]  [,4]
+interaction_z1z2 0.001 0.505 0.994 0.997
+quadratic_z1sq   0.001 0.994 0.999 0.999
+linear hidden unit added to the linear paths: loss 2.01834949 | OLS loss 2.01834949 
+
+===== Task 6a: common-factor population, composite paths relative to the truth
+                      reliability  C1>C2  C1>C3  C2>C3  C2>C4  C3>C4 mean_ratio
+ModeA_w_prop_lambda        0.7712 0.7712 0.8694 0.8090 1.0169 0.7683     0.8470
+PCA_first_eigenvector      0.7619 0.7619 0.8630 0.8011 1.0138 0.7596     0.8399
+ModeB_regression           0.7842 0.7842 0.8783 0.8200 1.0208 0.7806     0.8568
+sum_score                  0.7494 0.7494 0.8542 0.7904 1.0092 0.7479     0.8302
+closed form, Mode A: rho = (l'l)^2 / ((l'l)^2 + sum l^2 (1 - l^2)) = 0.7712 | Mode B: t/(1+t), t = sum l^2/(1-l^2): 0.7842 
+
+===== Task 6b: composite population, factor-type paths relative to the truth
+                  corr_multiplier  C1>C2  C1>C3  C2>C3  C2>C4  C3>C4 mean_ratio
+ModeA_composite            0.9779 0.9779 0.9899 0.9816 1.0107 0.9756     0.9871
+PCA_composite              0.8995 0.8995 0.9495 0.9165 1.0315 0.8932     0.9380
+PLSc_formula               1.3771 1.3771 1.0588 1.3467 0.2097 1.6165     1.1218
+factor_ULS_approx          1.3771 1.3771 1.0588 1.3467 0.2097 1.6165     1.1218
+rho_A (population) = 0.7101 | kappa^2 = 0.7262 | implied loadings kappa*v: 0.758 0.692 0.417 0.354 
+lavaan ULS fitted to the population covariance: ratios 1.3764 0.7449 1.5251 0.1139 1.5971 | mean 1.0715 | block-1 loadings 0.747 0.693 0.411 0.378 | converged TRUE 
+lavaan ML fitted to the population covariance: ratios 1.311 0.9271 1.3632 0.4041 1.4733 | mean 1.0957 | block-1 loadings 0.777 0.737 0.339 0.328 | converged TRUE 
+truth: 0.5 0.3 0.4 0.2 0.5 

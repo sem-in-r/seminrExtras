@@ -1,0 +1,43 @@
+===== (a) two blocks, Image (5 items) -> Value (2 items): the inner proxies coincide, only the filter differs
+    lambda   path Ima_tau_min Ima_tau_max Ima_tau_best Ima_1-cos Val_tau_min Val_tau_max Val_tau_best Val_1-cos rgcca_path rgcca_1mcos_Image rgcca_1mcos_Value
+row    0.0 0.5657       0.000      0.0000    6.364e-08 1.110e-16      0.0000      0.0000    1.740e-09 -2.22e-16     0.5657         0.000e+00        -2.220e-16
+row    0.1 0.5584       0.324      0.5074    3.587e-01 1.330e-04      0.1567      0.1567    1.567e-01  0.00e+00     0.5585         1.337e-04         2.874e-07
+row    0.3 0.5417       0.731      0.9824    7.945e-01 1.667e-04      0.4387      0.4387    4.387e-01 -2.22e-16     0.5418         1.667e-04         1.135e-08
+row    1.0 0.5209       1.245      1.4190    1.301e+00 5.152e-05      1.0680      1.0680    1.068e+00 -2.22e-16     0.5209         5.152e-05         1.154e-09
+row    3.0 0.5107       1.530      1.6080    1.558e+00 8.425e-06      1.7200      1.7200    1.720e+00  0.00e+00     0.5107         8.425e-06         7.458e-11
+row   10.0 0.5064       1.657      1.6840    1.667e+00 8.685e-07      2.1640      2.1640    2.164e+00  0.00e+00     0.5064         8.685e-07         9.931e-13
+
+===== (b) full ECSI model: one common tau (RGCCA, factorial scheme) vs one lambda (composite backprop)
+check: RGCCA tau=1 vs seminr Mode A, tau=0 vs seminr Mode B (min cosine over blocks; path-weighting vs factorial scheme differ slightly): 0.99969 0.99499 
+min over blocks of cosine(weights), lambda (rows) x tau (cols)
+          tau_0 tau_0.1 tau_0.25 tau_0.5 tau_0.75  tau_1
+lam_0    0.9560  0.9568   0.9565  0.9401   0.9124 0.8782
+lam_0.1  0.9782  0.9808   0.9830  0.9750   0.9579 0.9381
+lam_0.25 0.9683  0.9846   0.9902  0.9876   0.9794 0.9721
+lam_0.5  0.9378  0.9616   0.9832  0.9952   0.9899 0.9846
+lam_1    0.9056  0.9353   0.9647  0.9899   0.9974 0.9946
+lam_2    0.8809  0.9144   0.9488  0.9798   0.9916 0.9971
+lam_4    0.8655  0.9010   0.9383  0.9700   0.9849 0.9928
+lam_25   0.8505  0.8879   0.9258  0.9588   0.9766 0.9867
+max |path difference|
+          tau_0 tau_0.1 tau_0.25 tau_0.5 tau_0.75  tau_1
+lam_0    0.0225  0.0192   0.0223  0.0324   0.0440 0.0528
+lam_0.1  0.0231  0.0166   0.0198  0.0263   0.0378 0.0467
+lam_0.25 0.0256  0.0158   0.0170  0.0198   0.0299 0.0387
+lam_0.5  0.0336  0.0238   0.0141  0.0156   0.0188 0.0276
+lam_1    0.0421  0.0337   0.0251  0.0136   0.0106 0.0129
+lam_2    0.0558  0.0480   0.0369  0.0218   0.0114 0.0091
+lam_4    0.0665  0.0587   0.0477  0.0325   0.0210 0.0121
+lam_25   0.0784  0.0706   0.0596  0.0444   0.0329 0.0240
+per block: tau that best reproduces the lambda weights (given the lambda solution's own RGCCA proxy), and 1-cos at that tau
+         Imag_tau Imag_1-cos Expe_tau Expe_1-cos Qual_tau Qual_1-cos Valu_tau Valu_1-cos Sati_tau Sati_1-cos Loya_tau Loya_1-cos
+lam_0      0.0674   4.39e-02 4.77e-09   2.36e-04 4.77e-09   9.01e-04 4.77e-09   2.32e-04 4.77e-09   5.93e-03  0.00558   1.16e-04
+lam_0.1    0.3860   1.73e-02 2.88e-01   4.40e-04 1.65e-01   1.14e-03 9.75e-02   0.00e+00 1.02e-02   3.85e-03  0.14900   1.17e-04
+lam_0.25   0.6950   6.91e-03 6.42e-01   5.02e-04 3.92e-01   1.34e-03 2.57e-01   0.00e+00 9.42e-02   2.51e-03  0.34600   9.72e-05
+lam_0.5    0.9820   2.63e-03 1.07e+00   4.23e-04 6.37e-01   9.70e-04 4.86e-01   0.00e+00 2.23e-01   1.40e-03  0.62300   6.19e-05
+lam_1      1.2500   8.50e-04 1.61e+00   2.58e-04 8.79e-01   4.62e-04 8.32e-01   0.00e+00 4.40e-01   5.84e-04  1.03000   2.52e-05
+lam_2      1.4400   2.47e-04 2.14e+00   1.15e-04 1.07e+00   1.64e-04 1.26e+00  -2.22e-16 7.46e-01   1.87e-04  1.52000   6.22e-06
+lam_4      1.5700   6.72e-05 2.58e+00   4.04e-05 1.19e+00   4.91e-05 1.66e+00   0.00e+00 1.09e+00   5.10e-05  1.97000   1.01e-06
+lam_25     1.6900   1.86e-06 3.00e+00   8.25e-06 1.30e+00   1.46e-06 2.26e+00   0.00e+00 1.72e+00   1.32e-06  2.61000   4.42e-09
+
+default trainer at lambda = 25 (as lam.R): converged FALSE epochs 30000 max gradient 29.6 lr 0.05 | loss 260.3731 vs BFGS 248.1991 

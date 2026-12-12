@@ -1,0 +1,133 @@
+ITEM tests unique: 144  p<.05: 58  of which better: 14  worse: 44 
+Holm within item tests: survive 30  better: 8 
+
+ALL 'better than first' item tests with p<.10
+            file tq         first             method        p  holm_i holm_all pct_rmse
+  graph_mobi.rds DA           PLS    linear_upstream 4.25e-05 0.00531   0.0335  -2.9582
+  graph_mobi.rds EA           PLS   hidden3_upstream 4.58e-05 0.00568   0.0361  -3.1985
+  graph_mobi.rds EA           PLS    linear_upstream 5.18e-05 0.00637   0.0407  -3.2273
+  graph_mobi.rds DA           PLS   hidden3_upstream 5.64e-05 0.00688   0.0442  -2.8872
+ multi2_mobi.rds EA           PLS            meas_EA 3.39e-04 0.03997   0.2544  -2.9909
+ factor_mobi.rds EA           PLS    factor_backprop 3.57e-04 0.04173   0.2668  -3.1787
+ factor_mobi.rds EA           PLS factor_backprop_ML 3.74e-04 0.04339   0.2794  -3.1614
+ multi2_mobi.rds EA           PLS            gsca_EA 3.91e-04 0.04499   0.2918  -2.9575
+ multi2_mobi.rds EA           PLS         gsca_EA_g4 1.17e-03 0.12839   0.8404  -2.8168
+  multi_mobi.rds EA           PLS      items_EA_free 1.35e-03 0.14718   0.9668  -2.7791
+  multi_mobi.rds EA           PLS             logdet 1.84e-03 0.18901   1.0000  -2.7467
+  graph_corp.rds EA           PLS       items_linear 4.29e-03 0.42682   1.0000  -2.9575
+  graph_mobi.rds EA           PLS       items_linear 3.09e-02 1.00000   1.0000  -2.4865
+    lam_corp.rds EA PLS_published           lam_0.25 4.45e-02 1.00000   1.0000  -0.5572
+    lam_corp.rds EA PLS_published          PLS_modeA 5.57e-02 1.00000   1.0000  -0.5390
+  multi_corp.rds EA           PLS     gsca_plus_pred 6.69e-02 1.00000   1.0000  -0.5285
+ multi2_corp.rds EA           PLS            gsca_DA 7.04e-02 1.00000   1.0000  -0.5217
+  graph_corp.rds EA           PLS  hidden3_specified 7.37e-02 1.00000   1.0000  -0.5720
+ factor_corp.rds EA           PLS composite_backprop 7.37e-02 1.00000   1.0000  -0.5720
+    lam_corp.rds EA PLS_published              lam_1 7.37e-02 1.00000   1.0000  -0.5720
+ multi2_corp.rds EA           PLS            BP_gsca 7.37e-02 1.00000   1.0000  -0.5720
+  graph_corp.rds EA           PLS   linear_specified 7.37e-02 1.00000   1.0000  -0.5720
+  graph_corp.rds EA           PLS  hidden8_specified 7.43e-02 1.00000   1.0000  -0.5715
+ factor_corp.rds EA           PLS       B_reflective 7.44e-02 1.00000   1.0000  -0.5401
+ multi2_corp.rds EA           PLS           BP_tuned 7.82e-02 1.00000   1.0000  -0.5257
+ factor_corp.rds EA           PLS    factor_backprop 7.88e-02 1.00000   1.0000  -0.6491
+ factor_mobi.rds DA           PLS composite_backprop 7.94e-02 1.00000   1.0000  -0.0702
+    lam_mobi.rds DA     PLS_modeA              lam_1 7.94e-02 1.00000   1.0000  -0.0702
+ multi2_mobi.rds DA           PLS            BP_gsca 7.94e-02 1.00000   1.0000  -0.0702
+  graph_mobi.rds DA           PLS   linear_specified 7.94e-02 1.00000   1.0000  -0.0702
+ multi2_corp.rds EA           PLS            gsca_EA 8.24e-02 1.00000   1.0000  -0.6809
+  graph_corp.rds EA           PLS    linear_upstream 9.60e-02 1.00000   1.0000  -0.7327
+  multi_mobi.rds DA           PLS     gsca_plus_pred 9.90e-02 1.00000   1.0000  -0.1056
+
+'worse' with .0005<p<.05 (fragile)
+            file tq         first                 method        p holm_i pct_rmse
+  multi_corp.rds EA           PLS          items_DA_free 0.000798  0.091   0.9567
+  multi_corp.rds EA           PLS          plspredict_DA 0.000910  0.103   0.9494
+    lam_corp.rds EA PLS_published                  lam_0 0.000965  0.108   0.9022
+ multi3_corp.rds EA           PLS                 sum_R2 0.000965  0.108   0.9022
+  multi_mobi.rds EA           PLS          items_DA_free 0.001427  0.154   0.6425
+    lam_mobi.rds EA     PLS_modeA              PLS_modeB 0.001578  0.169   0.4075
+    lam_mobi.rds EA     PLS_modeA                  lam_0 0.001604  0.170   0.7676
+ multi3_mobi.rds EA           PLS                 sum_R2 0.001604  0.170   0.7676
+  multi_corp.rds DA           PLS          plspredict_DA 0.001605  0.170   0.7979
+  graph_mobi.rds DA           PLS items_hidden3_upstream 0.001948  0.199   3.2641
+ multi3_mobi.rds EA           PLS             logdet_ols 0.002606  0.263   0.4221
+ multi3_corp.rds DA           PLS             logdet_ols 0.004268  0.427   0.9784
+  multi_corp.rds DA           PLS          items_DA_free 0.004578  0.449   0.7819
+    lam_mobi.rds EA     PLS_modeA               lam_0.05 0.004915  0.477   0.5025
+    lam_mobi.rds EA     PLS_modeA                 lam_25 0.005823  0.559   0.2563
+  multi_mobi.rds EA           PLS          plspredict_DA 0.013294  1.000   0.5550
+ multi2_mobi.rds EA           PLS                gsca_DA 0.016227  1.000   0.1093
+ multi2_mobi.rds EA           PLS               BP_tuned 0.030359  1.000   0.1279
+    lam_mobi.rds EA     PLS_modeA               lam_0.25 0.042752  1.000   0.1504
+  multi_corp.rds EA           PLS                 logdet 0.043430  1.000   0.9098
+  multi_mobi.rds EA           PLS         gsca_plus_pred 0.044236  1.000   0.0918
+ multi3_corp.rds EA           PLS             logdet_ols 0.044494  1.000   0.7847
+
+MDD % RMSE quantiles by data x tq (comparisons with |pct_rmse|<1.5 only, i.e. near-equivalent methods)
+  data tq mdd_pct_rmse.0% mdd_pct_rmse.25% mdd_pct_rmse.50% mdd_pct_rmse.75% mdd_pct_rmse.100%
+1 corp DA            0.48             0.69             0.76             0.84              1.13
+2 mobi DA            0.11             0.14             0.26             0.42              1.19
+3 corp EA            0.42             0.80             0.89             1.09              2.81
+4 mobi EA            0.07             0.12             0.26             0.53              3.59
+ data tq         first             method        p pct_rmse mdd_pct_rmse
+ corp DA           PLS composite_backprop 4.41e-01 -0.20933       0.7562
+ corp DA           PLS    factor_backprop 9.65e-01 -0.01338       0.8399
+ corp DA           PLS factor_backprop_ML 6.65e-07  2.09229       1.1618
+ corp EA           PLS composite_backprop 7.37e-02 -0.57200       0.8863
+ corp EA           PLS    factor_backprop 7.88e-02 -0.64909       1.0225
+ corp EA           PLS factor_backprop_ML 6.62e-07  4.17214       2.3266
+ mobi DA           PLS composite_backprop 7.94e-02 -0.07019       0.1115
+ mobi DA           PLS    factor_backprop 2.54e-01 -0.13882       0.3392
+ mobi DA           PLS factor_backprop_ML 3.04e-01 -0.14309       0.3879
+ mobi EA           PLS composite_backprop 9.68e-01 -0.00108       0.0749
+ mobi EA           PLS    factor_backprop 3.57e-04 -3.17873       2.3909
+ mobi EA           PLS factor_backprop_ML 3.74e-04 -3.16142       2.3867
+ corp DA           PLS  hidden3_specified 4.41e-01 -0.20933       0.7562
+ corp DA           PLS  hidden8_specified 4.55e-01 -0.20375       0.7598
+ corp DA           PLS    linear_upstream 2.23e-01 -0.49813       1.1327
+ corp DA           PLS   hidden3_upstream 2.13e-01 -0.50387       1.1228
+ corp DA           PLS       items_linear 1.86e-06  2.40357       1.3941
+ corp EA           PLS  hidden3_specified 7.37e-02 -0.57200       0.8863
+ corp EA           PLS  hidden8_specified 7.43e-02 -0.57151       0.8874
+ corp EA           PLS    linear_upstream 9.60e-02 -0.73267       1.2170
+ corp EA           PLS   hidden3_upstream 1.44e-01 -0.63221       1.1984
+ corp EA           PLS       items_linear 4.29e-03 -2.95752       2.7982
+ mobi DA           PLS  hidden3_specified 2.83e-01 -0.05062       0.1317
+ mobi DA           PLS  hidden8_specified 9.58e-01 -0.00289       0.1516
+ mobi DA           PLS    linear_upstream 4.25e-05 -2.95816       1.9391
+ mobi DA           PLS   hidden3_upstream 5.64e-05 -2.88724       1.9257
+ mobi DA           PLS       items_linear 5.27e-02  0.82804       1.1889
+ mobi EA           PLS  hidden3_specified 4.34e-01  0.07382       0.2636
+ mobi EA           PLS  hidden8_specified 2.70e-01  0.10250       0.2593
+ mobi EA           PLS    linear_upstream 5.18e-05 -3.22727       2.1355
+ mobi EA           PLS   hidden3_upstream 4.58e-05 -3.19851       2.1017
+ mobi EA           PLS       items_linear 3.09e-02 -2.48652       3.1194
+ corp DA           PLS        with_hidden 8.18e-01 -0.06920       0.8379
+ corp EA           PLS        with_hidden 1.74e-01 -0.47248       0.9639
+ corp DA PLS_published          PLS_modeB 3.88e-01  0.14850       0.4803
+ corp DA PLS_published              lam_0 2.41e-04  0.90674       0.6850
+ corp DA PLS_published              lam_1 4.41e-01 -0.20933       0.7562
+ corp EA PLS_published          PLS_modeB 4.79e-01 -0.10695       0.4219
+ corp EA PLS_published              lam_0 9.65e-04  0.90222       0.7593
+ corp EA PLS_published              lam_1 7.37e-02 -0.57200       0.8863
+ mobi DA     PLS_modeA          PLS_modeB 5.54e-01 -0.09404       0.4430
+ mobi DA     PLS_modeA              lam_0 9.23e-01  0.01643       0.4719
+ mobi DA     PLS_modeA              lam_1 7.94e-02 -0.07019       0.1115
+ mobi EA     PLS_modeA          PLS_modeB 1.58e-03  0.40748       0.3572
+ mobi EA     PLS_modeA              lam_0 1.60e-03  0.76762       0.6740
+ mobi EA     PLS_modeA              lam_1 9.68e-01 -0.00108       0.0749
+
+per-outcome unique: 716  p<.05: 262  Holm(all 860): 54 
+methods in files:
+factor_corp.rds : PLS, composite_backprop, A_own, B_reflective, factor_backprop, factor_backprop_ML 
+factor_mobi.rds : PLS, composite_backprop, A_own, B_reflective, factor_backprop, factor_backprop_ML 
+graph_corp.rds : PLS, composite_backprop, linear_specified, hidden3_specified, hidden8_specified, linear_upstream, hidden3_upstream, items_linear, items_hidden3, items_hidden3_upstream 
+graph_mobi.rds : PLS, composite_backprop, linear_specified, hidden3_specified, hidden8_specified, linear_upstream, hidden3_upstream, items_linear, items_hidden3, items_hidden3_upstream 
+hidden_corp.rds : PLS, composite_backprop, with_hidden 
+lam_corp.rds : PLS_published, PLS_modeA, PLS_modeB, lam_0, lam_0.05, lam_0.25, lam_1, lam_4, lam_25 
+lam_mobi.rds : PLS_modeA, PLS_modeB, lam_0, lam_0.05, lam_0.25, lam_1, lam_4, lam_25 
+multi2_corp.rds : PLS, BP_gsca, BP_tuned, gsca_EA, gsca_EA_g4, meas_EA, gsca_DA 
+multi2_mobi.rds : PLS, BP_gsca, BP_tuned, gsca_EA, gsca_EA_g4, meas_EA, gsca_DA 
+multi3_corp.rds : PLS, sum_R2, logdet_ols, target_only_ols 
+multi3_mobi.rds : PLS, sum_R2, logdet_ols, target_only_ols 
+multi_corp.rds : PLS, BP_gsca, sum_R2, logdet, target_only, plspredict_DA, gsca_plus_pred, items_DA_free, items_EA_free 
+multi_mobi.rds : PLS, BP_gsca, sum_R2, logdet, target_only, plspredict_DA, gsca_plus_pred, items_DA_free, items_EA_free 

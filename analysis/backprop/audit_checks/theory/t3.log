@@ -1,0 +1,23 @@
+== (i) fixed PLS scores, structural loss ||Y - X a b'||^2 by BFGS vs SVD (identity-weighted reduced-rank regression)
+5 starts loss range: 0.8207651006 0.8207651006 | 1 - cos(a_backprop, a_SVD): 2.55e-15 | min cos among starts: 1 
+singular values of Sxx^-1/2 Sxy: 1.0859 0.0963 | loss of rank 1 vs unrestricted OLS: predicted sigma2^2 = 0.00927 , actual = 0.00927 
+a (sum to 1): 0.473 0.244 0.136 0.146 
+== (ii) log-det loss on the same scores vs leading canonical variate
+1 - cos(a_logdet, canonical x-coefficient): 0 | 1 - cos(a_logdet, a_structural): 0.000342 | canonical a (sum to 1): 0.476 0.255 0.128 0.141 
+   also = SVD with weight Syy^-1: 1.11e-16 
+== (iii) Mode B composite of the four scores with two single-score outcomes (second stage of a two-stage HOC, outcomes fixed)
+path_weighting : 1 - cos(HOC Mode B weights, a_SVD): 0 | cor of scores: 1 
+path_factorial : 1 - cos(HOC Mode B weights, a_SVD): 0 | cor of scores: 1 
+== (iv) hidden.R fits (weights W co-trained): are (a, b) the reduced-rank regression of the fit's own scores?
+Error in n1(net) : could not find function "n1"
+Calls: hidden_fit ... <Anonymous> -> fn -> loss_and_gradient -> scores_of
+Execution halted
+path_factorial : 1 - cos(HOC Mode B weights, a_SVD): 0 | cor of scores: 1 
+== (iv) hidden.R fits (weights W co-trained): are (a, b) the reduced-rank regression of the fit's own scores?
+gsca : 1 - cos(paths_in, SVD on own scores): 3.89e-15 | cor(hidden, two-stage RRR on PLS scores): 0.9913 | sigma: 1.0766 0.1248 
+structural : 1 - cos(paths_in, SVD on own scores): 0 | cor(hidden, two-stage RRR on PLS scores): 0.9955 | sigma: 1.099 0.085 
+== (v) r = 2 hidden constructs, 4 drivers -> 4 outcomes (COMP, LIKE, CUSA, CUSL scores), fixed scores
+loss, 3 starts: 2.253210879 2.253210879 2.253210879 | SVD rank-2 loss: 2.253210879 
+A from start 1 vs start 2: max |difference| after scaling columns to unit-variance scores: 1.684 (different matrices)
+cosines of principal angles between hidden-score spaces: start1 vs start2: 1 1 | start1 vs SVD: 1 1 
+singular values (4 outcomes): 1.3169 0.1118 0.0295 0.008 
