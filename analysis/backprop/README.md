@@ -20,6 +20,7 @@ demo's functions so that there is one implementation.
 | `cbsem_losses.R`, `factor_losses.R`, `factor_chk.R`, `factor.R`, `sim3.R` | Composite backprop vs factor backprop: indicator-variance objectives, checks, data-set comparison, simulation |
 | `hidden.R`, `hidden_hoc.R` | An unmeasured construct (no indicators) learned by composite and factor backprop; comparison with a higher-order construct |
 | `cmb_endo.R` | Simulations: unmeasured method factor (common method bias) and unmeasured confounder (endogeneity) |
+| `graph_losses.R`, `graph.R`, `graph_sim.R` | Graphs of empty constructs (hidden units, linear or nonlinear, fed by constructs or indicators); cross-validation and planted-effect simulation |
 | `sim_population.R` | Populations and specifications shared by the simulations |
 | `sim.R`, `sim_cb.R`, `simsum.R` | First simulation (composite vs common-factor population) |
 | `sim2.R`, `sim2sum.R`, `sim2tab.R` | Extended simulation (heavy tails, omitted path, collinear blocks) |
@@ -80,6 +81,14 @@ demo's functions so that there is one implementation.
    unmeasured confounder recovers the true effect only when an instrument is
    in the model; without one the effect is not identified (same loss, any
    path value), and with a weak instrument it is very imprecise.
+
+9. **Graphs of empty constructs.** A planted interaction and a planted omitted
+   path are both found out of sample in simulation, with no false gain under a
+   correct linear model. On the real data nonlinear hidden constructs add
+   nothing (and overfit when less regularised); the extra information is in
+   unspecified linear paths, above all Image -> Quality in ECSI (out-of-sample
+   R2 of Quality 0.28 -> 0.57). Hidden units fed by raw indicators overfit
+   badly on both data sets.
 
 ## Cautions
 

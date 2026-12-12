@@ -1,0 +1,54 @@
+
+===== corp | gradient check of the hidden graph: 6.95e-11 
+-- prediction from measured antecedents (DA): indicator RMSE
+                 PLS composite_backprop linear_specified hidden3_specified hidden8_specified linear_upstream hidden3_upstream items_linear items_hidden3 items_hidden3_upstream
+in_sample     1.2066             1.2090           1.2090            1.2090            1.2090          1.2005           1.1997       1.1729        1.1100                 1.0122
+out_of_sample 1.2254             1.2228           1.2228            1.2228            1.2229          1.2193           1.2192       1.2549        1.2845                 1.3490
+overfit_pct   1.5556             1.1463           1.1463            1.1463            1.1519          1.5636           1.6289       6.9911       15.7254                33.2766
+p_vs_PLS          NA             0.4410           0.4410            0.4410            0.4555          0.2228           0.2135       0.0000        0.0000                 0.0000
+-- out-of-sample R2 of each outcome's scale score
+       PLS composite_backprop linear_specified hidden3_specified hidden8_specified linear_upstream hidden3_upstream items_linear items_hidden3 items_hidden3_upstream
+COMP 0.596              0.586            0.586             0.586             0.586           0.586            0.586        0.584         0.523                  0.523
+LIKE 0.522              0.539            0.539             0.539             0.539           0.547            0.547        0.481         0.424                  0.368
+CUSA 0.279              0.279            0.279             0.279             0.279           0.302            0.303        0.287         0.280                  0.214
+CUSL 0.551              0.550            0.550             0.550             0.550           0.550            0.550        0.536         0.538                  0.377
+-- p-value vs PLS per outcome
+     composite_backprop linear_specified hidden3_specified hidden8_specified linear_upstream hidden3_upstream items_linear items_hidden3 items_hidden3_upstream
+COMP              0.256            0.256             0.256             0.256           0.256            0.256        0.366         0.000                    0.0
+LIKE              0.111            0.111             0.111             0.111           0.049            0.049        0.005         0.000                    0.0
+CUSA              0.914            0.914             0.914             0.914           0.281            0.256        0.637         0.935                    0.1
+CUSL              0.480            0.480             0.480             0.418           0.935            0.935        0.000         0.019                    0.0
+-- prediction from exogenous constructs only (EA), construct-level graphs: indicator RMSE
+                 PLS composite_backprop linear_specified hidden3_specified hidden8_specified linear_upstream hidden3_upstream
+in_sample     1.2757             1.2741           1.2741            1.2741            1.2741          1.2685           1.2687
+out_of_sample 1.2931             1.2857           1.2857            1.2857            1.2857          1.2836           1.2849
+p_vs_PLS          NA             0.0737           0.0737            0.0737            0.0743          0.0960           0.1442
+
+===== mobi | gradient check of the hidden graph: 9.29e-11 
+-- prediction from measured antecedents (DA): indicator RMSE
+                 PLS composite_backprop linear_specified hidden3_specified hidden8_specified linear_upstream hidden3_upstream items_linear items_hidden3 items_hidden3_upstream
+in_sample     1.7017             1.7004           1.7004            1.7004            1.7004          1.6406           1.6406       1.6664        1.6102                 1.4192
+out_of_sample 1.7229             1.7217           1.7217            1.7220            1.7228          1.6719           1.6731       1.7371        1.7665                 1.7791
+overfit_pct   1.2413             1.2495           1.2495            1.2693            1.3177          1.9100           1.9844       4.2452        9.7026                25.3603
+p_vs_PLS          NA             0.0794           0.0794            0.2835            0.9575          0.0000           0.0001       0.0527        0.0000                 0.0019
+-- out-of-sample R2 of each outcome's scale score
+               PLS composite_backprop linear_specified hidden3_specified hidden8_specified linear_upstream hidden3_upstream items_linear items_hidden3 items_hidden3_upstream
+Expectation  0.233              0.233            0.233             0.229             0.229           0.233            0.229        0.193         0.199                  0.199
+Quality      0.284              0.284            0.284             0.284             0.284           0.573            0.573        0.275         0.257                  0.531
+Value        0.308              0.309            0.309             0.309             0.309           0.299            0.299        0.296         0.195                  0.196
+Satisfaction 0.657              0.659            0.659             0.659             0.659           0.659            0.659        0.666         0.645                  0.645
+Complaints   0.273              0.279            0.279             0.279             0.279           0.296            0.296        0.291         0.291                  0.081
+Loyalty      0.316              0.318            0.318             0.318             0.311           0.320            0.317        0.320         0.306                  0.075
+-- p-value vs PLS per outcome
+             composite_backprop linear_specified hidden3_specified hidden8_specified linear_upstream hidden3_upstream items_linear items_hidden3 items_hidden3_upstream
+Expectation               0.676            0.676             0.500             0.500           0.676            0.500        0.092         0.211                  0.211
+Quality                   0.877            0.877             0.877             0.877           0.000            0.000        0.242         0.138                  0.000
+Value                     0.504            0.504             0.504             0.504           0.534            0.534        0.592         0.006                  0.025
+Satisfaction              0.060            0.060             0.060             0.060           0.060            0.060        0.666         0.598                  0.598
+Complaints                0.066            0.066             0.066             0.066           0.350            0.350        0.571         0.571                  0.001
+Loyalty                   0.335            0.335             0.335             0.171           0.866            0.975        0.859         0.714                  0.000
+-- prediction from exogenous constructs only (EA), construct-level graphs: indicator RMSE
+                 PLS composite_backprop linear_specified hidden3_specified hidden8_specified linear_upstream hidden3_upstream
+in_sample     1.7683             1.7686           1.7686            1.7686            1.7686          1.7068           1.7068
+out_of_sample 1.7814             1.7814           1.7814            1.7827            1.7833          1.7239           1.7245
+p_vs_PLS          NA             0.9679           0.9679            0.4342            0.2698          0.0001           0.0000

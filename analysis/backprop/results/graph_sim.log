@@ -1,0 +1,40 @@
+===== (1) SIMULATION: out-of-sample RMSE of the indicators of C4 (3000 new cases), mean over 100 replications
+                              truth    n linear_specified hidden3_specified hidden3_specified_lowdecay linear_upstream hidden3_upstream share_reps_hidden3_beats_linear
+1       linear, correctly specified  300           0.9117            0.9117                     0.9150          0.9122           0.9122                            0.46
+2 planted interaction C2 x C3 -> C4  300           0.9690            0.9437                     0.9267          0.9697           0.9457                            0.86
+3     planted omitted path C1 -> C4  300           0.8488            0.8488                     0.8502          0.8322           0.8322                            0.49
+4       linear, correctly specified 1000           0.9077            0.9077                     0.9081          0.9078           0.9078                            0.47
+5 planted interaction C2 x C3 -> C4 1000           0.9654            0.9372                     0.9194          0.9655           0.9405                            0.87
+6     planted omitted path C1 -> C4 1000           0.8464            0.8464                     0.8466          0.8296           0.8296                            0.43
+
+===== (2) corp : weight-decay sensitivity (DA indicator RMSE)
+                      linear_specified hidden3_lowdecay hidden3_nodecay linear_upstream hidden3_upstream_lowdecay
+in_sample                       1.2090           1.1905          1.1718          1.2005                    1.1614
+out_of_sample                   1.2228           1.2328          1.2828          1.2193                    1.2445
+p_vs_linear_specified               NA           0.0136          0.0000          0.3826                    0.0020
+unspecified paths in the full upstream graph (full sample; standardized coefficient), largest first:
+         path coefficient
+ QUAL -> CUSA       0.305
+ COMP -> LIKE       0.166
+ QUAL -> CUSL       0.135
+ CSOR -> CUSL      -0.113
+ ATTR -> CUSA       0.076
+ PERF -> CUSL       0.072
+ PERF -> CUSA      -0.040
+ ATTR -> CUSL       0.010
+
+===== (2) mobi : weight-decay sensitivity (DA indicator RMSE)
+                      linear_specified hidden3_lowdecay hidden3_nodecay linear_upstream hidden3_upstream_lowdecay
+in_sample                       1.7004           1.6892          1.6673          1.6406                    1.5969
+out_of_sample                   1.7217           1.7360          1.9547          1.6719                    1.7127
+p_vs_linear_specified               NA           0.0183          0.1436          0.0001                    0.5355
+unspecified paths in the full upstream graph (full sample; standardized coefficient), largest first:
+                      path coefficient
+          Image -> Quality       0.627
+     Quality -> Complaints       0.264
+          Value -> Loyalty       0.192
+        Quality -> Loyalty      -0.169
+            Image -> Value       0.155
+       Image -> Complaints       0.124
+ Expectation -> Complaints      -0.095
+    Expectation -> Loyalty       0.044
