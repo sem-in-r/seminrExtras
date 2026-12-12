@@ -1,0 +1,385 @@
+
+==== base | composite | n = 100 | reps 200 | optimal RMSE DA 0.918 EA 0.951 
+                 PLS_modeA PLS_modeB BP_structural BP_lam0.25 BP_gsca BP_lam4 BP_gsca_EA   PLSc  CBSEM
+usable              1.0000    1.0000        1.0000     1.0000  1.0000  1.0000     1.0000 1.0000 0.9450
+bias_of_median      0.0042    0.0154        0.0173     0.0105  0.0093  0.0228     0.0097 0.1802 0.1310
+median_abs_error    0.0569    0.0607        0.0639     0.0584  0.0594  0.0645     0.0598 0.2189 0.1650
+path_iqr            0.1123    0.1212        0.1245     0.1132  0.1218  0.1194     0.1194 0.2929 0.2422
+weight_cos          0.9610    0.9294        0.9270     0.9597  0.9463  0.9182     0.9495     NA     NA
+excess_DA_pct       1.3486    1.5003        1.5447     1.3390  1.5849  1.9529     1.5294 1.2767 1.3850
+excess_EA_pct       1.0188    1.2019        1.2257     1.0262  1.1851  1.4082     1.2135 1.1266 1.1014
+RMSE minus PLS_modeA, paired over replications (each with its own test set): DA then EA
+     PLS_modeB BP_structural BP_lam0.25 BP_gsca BP_lam4 BP_gsca_EA     PLSc   CBSEM
+diff   1.4e-03       1.8e-03   -8.8e-05 2.2e-03 5.5e-03    1.7e-03 -2.8e-04 0.00059
+p      6.8e-11       7.5e-15    2.3e-01 2.2e-63 2.1e-78    1.2e-47  6.0e-02 0.01200
+diff   1.7e-03       2.0e-03    7.2e-05 1.6e-03 3.7e-03    1.9e-03  1.1e-03 0.00080
+p      1.4e-11       3.9e-13    2.7e-01 4.8e-40 1.7e-58    4.8e-29  8.7e-08 0.00023
+
+==== heavy_tails | composite | n = 100 | reps 200 | optimal RMSE DA 0.9163 EA 0.9493 
+                 PLS_modeA PLS_modeB BP_structural BP_lam0.25 BP_gsca BP_lam4 BP_gsca_EA   PLSc  CBSEM
+usable              1.0000    1.0000        1.0000     1.0000  1.0000  1.0000     1.0000 1.0000 0.8600
+bias_of_median      0.0089    0.0271        0.0275     0.0217  0.0056  0.0198     0.0181 0.1836 0.1206
+median_abs_error    0.0767    0.0909        0.0977     0.0868  0.0816  0.0804     0.0852 0.2677 0.2011
+path_iqr            0.1472    0.1685        0.1782     0.1618  0.1649  0.1692     0.1608 0.4107 0.3409
+weight_cos          0.9465    0.8677        0.8628     0.9309  0.9358  0.9103     0.9329     NA     NA
+excess_DA_pct       1.8853    2.4878        2.6161     2.0189  2.1207  2.4738     2.1325 1.8928 2.1693
+excess_EA_pct       1.3931    1.9540        2.0158     1.5071  1.5297  1.7349     1.8669 1.6136 1.6838
+RMSE minus PLS_modeA, paired over replications (each with its own test set): DA then EA
+     PLS_modeB BP_structural BP_lam0.25 BP_gsca BP_lam4 BP_gsca_EA    PLSc   CBSEM
+diff   5.5e-03       6.7e-03    1.2e-03 2.2e-03 5.4e-03    2.3e-03 8.3e-04 3.0e-03
+p      5.7e-22       2.6e-26    8.5e-10 3.9e-13 1.7e-30    4.0e-13 2.5e-03 3.0e-07
+diff   5.3e-03       5.9e-03    1.1e-03 1.3e-03 3.2e-03    4.5e-03 2.2e-03 3.0e-03
+p      6.1e-25       1.8e-26    9.2e-09 6.0e-06 2.5e-15    3.2e-32 2.1e-10 6.7e-07
+
+==== omitted_path | composite | n = 100 | reps 200 | optimal RMSE DA 0.8969 EA 0.9254 
+                 PLS_modeA PLS_modeB BP_structural BP_lam0.25 BP_gsca BP_lam4 BP_gsca_EA   PLSc  CBSEM
+usable              1.0000    1.0000        1.0000     1.0000  1.0000  1.0000     1.0000 1.0000 0.1000
+bias_of_median      0.0078    0.0203        0.0245     0.0166  0.0066  0.0222     0.0168 0.1675 0.0876
+median_abs_error    0.0512    0.0587        0.0618     0.0571  0.0524  0.0554     0.0553 0.2021 0.1700
+path_iqr            0.1032    0.1143        0.1173     0.1091  0.1074  0.1074     0.1079 0.2518 0.3019
+weight_cos          0.9637    0.9416        0.9403     0.9661  0.9532  0.9230     0.9576     NA     NA
+excess_DA_pct       1.4079    1.5134        1.5525     1.3440  1.6244  2.1157     1.5513 1.3572 1.8943
+excess_EA_pct       1.4895    1.6888        1.7010     1.4410  1.7284  2.1461     1.2850 1.2932 1.5730
+RMSE minus PLS_modeA, paired over replications (each with its own test set): DA then EA
+     PLS_modeB BP_structural BP_lam0.25 BP_gsca BP_lam4 BP_gsca_EA     PLSc   CBSEM
+diff   9.5e-04       1.3e-03   -5.7e-04 1.9e-03 6.3e-03    1.3e-03 -8.8e-05  0.0039
+p      1.0e-05       2.0e-08    2.2e-10 3.3e-61 3.8e-86    1.1e-35  8.8e-01  0.1100
+diff   1.8e-03       2.0e-03   -4.5e-04 2.2e-03 6.1e-03   -1.9e-03 -2.3e-03 -0.0017
+p      9.2e-10       3.9e-10    6.5e-09 1.1e-53 4.4e-77    1.1e-14  7.6e-04  0.1600
+
+==== base | factor | n = 100 | reps 200 | optimal RMSE DA 0.9366 EA 0.9636 
+                 PLS_modeA PLS_modeB BP_structural BP_lam0.25 BP_gsca BP_lam4 BP_gsca_EA   PLSc  CBSEM
+usable              1.0000    1.0000        1.0000     1.0000  1.0000  1.0000     1.0000 1.0000 0.9950
+bias_of_median      0.0665    0.0523        0.0494     0.0607  0.0686  0.0737     0.0657 0.0131 0.0086
+median_abs_error    0.0796    0.0767        0.0794     0.0818  0.0827  0.0851     0.0829 0.0932 0.0940
+path_iqr            0.1256    0.1355        0.1436     0.1316  0.1272  0.1252     0.1280 0.1856 0.1914
+weight_cos          0.9331    0.8623        0.8570     0.9352  0.9304  0.9200     0.9311     NA     NA
+excess_DA_pct       1.1548    1.7105        1.8065     1.2166  1.1597  1.1699     1.1771 1.2930 1.1021
+excess_EA_pct       0.8768    1.3023        1.3488     0.9091  0.8845  0.8959     1.1524 0.9920 0.8458
+RMSE minus PLS_modeA, paired over replications (each with its own test set): DA then EA
+     PLS_modeB BP_structural BP_lam0.25 BP_gsca BP_lam4 BP_gsca_EA    PLSc    CBSEM
+diff   5.2e-03       6.1e-03    5.8e-04 4.6e-05 0.00014    2.1e-04 1.3e-03 -4.9e-04
+p      1.3e-55       2.6e-54    1.6e-21 1.8e-01 0.01500    1.5e-05 9.1e-23  6.9e-06
+diff   4.1e-03       4.5e-03    3.1e-04 7.4e-05 0.00018    2.7e-03 1.2e-03 -2.8e-04
+p      2.8e-40       1.1e-41    2.7e-10 7.9e-02 0.00500    1.1e-45 1.9e-18  7.8e-03
+
+==== heavy_tails | factor | n = 100 | reps 200 | optimal RMSE DA 0.9372 EA 0.9643 
+                 PLS_modeA PLS_modeB BP_structural BP_lam0.25 BP_gsca BP_lam4 BP_gsca_EA   PLSc  CBSEM
+usable              1.0000    1.0000        1.0000     1.0000  1.0000  1.0000     1.0000 0.9950 0.9700
+bias_of_median      0.0452    0.0300        0.0233     0.0346  0.0503  0.0574     0.0468 0.0287 0.0232
+median_abs_error    0.0862    0.0913        0.0956     0.0911  0.0925  0.0928     0.0935 0.1318 0.1234
+path_iqr            0.1607    0.1752        0.1899     0.1745  0.1696  0.1658     0.1684 0.2505 0.2460
+weight_cos          0.9148    0.7573        0.7476     0.9026  0.9228  0.9167     0.9149     NA     NA
+excess_DA_pct       1.7627    3.0797        3.3297     2.0193  1.7720  1.7271     1.8496 2.0127 1.8348
+excess_EA_pct       1.2510    2.3156        2.4252     1.3913  1.2228  1.1965     1.8761 1.5125 1.3006
+RMSE minus PLS_modeA, paired over replications (each with its own test set): DA then EA
+     PLS_modeB BP_structural BP_lam0.25  BP_gsca  BP_lam4 BP_gsca_EA    PLSc   CBSEM
+diff   1.2e-02       1.5e-02    2.4e-03  8.6e-05 -0.00033    8.1e-04 3.0e-03 0.00100
+p      6.6e-31       4.8e-34    1.3e-14  6.9e-01  0.20000    3.0e-05 8.6e-25 0.00280
+diff   1.0e-02       1.1e-02    1.4e-03 -2.7e-04 -0.00052    6.0e-03 3.0e-03 0.00075
+p      5.7e-24       6.1e-26    9.5e-14  1.4e-01  0.02800    3.0e-36 1.0e-22 0.00700
+
+==== omitted_path | factor | n = 100 | reps 200 | optimal RMSE DA 0.9209 EA 0.9458 
+                 PLS_modeA PLS_modeB BP_structural BP_lam0.25 BP_gsca BP_lam4 BP_gsca_EA   PLSc  CBSEM
+usable              1.0000    1.0000        1.0000     1.0000  1.0000  1.0000     1.0000 1.0000 1.0000
+bias_of_median      0.0653    0.0525        0.0518     0.0576  0.0678  0.0742     0.0652 0.0148 0.0348
+median_abs_error    0.0824    0.0722        0.0726     0.0774  0.0863  0.0900     0.0833 0.0859 0.0963
+path_iqr            0.1081    0.1165        0.1211     0.1146  0.1134  0.1130     0.1145 0.1699 0.1803
+weight_cos          0.9358    0.8833        0.8780     0.9393  0.9336  0.9215     0.9338     NA     NA
+excess_DA_pct       1.1454    1.6875        1.7689     1.1985  1.1574  1.1872     1.1756 1.2971 1.1413
+excess_EA_pct       1.3349    1.7848        1.8191     1.3294  1.3618  1.4163     1.1866 1.2988 1.0658
+RMSE minus PLS_modeA, paired over replications (each with its own test set): DA then EA
+     PLS_modeB BP_structural BP_lam0.25 BP_gsca BP_lam4 BP_gsca_EA     PLSc    CBSEM
+diff   5.0e-03       5.7e-03    4.9e-04 1.1e-04 3.8e-04    2.8e-04  1.4e-03 -3.8e-05
+p      9.7e-54       3.1e-51    3.5e-15 4.8e-04 2.8e-12    4.3e-10  2.8e-22  7.3e-01
+diff   4.3e-03       4.6e-03   -5.2e-05 2.5e-04 7.7e-04   -1.4e-03 -3.2e-04 -2.5e-03
+p      9.1e-31       3.7e-32    3.4e-01 1.7e-07 4.4e-20    1.0e-08  2.6e-02  3.2e-41
+
+==== base | composite | n = 300 | reps 200 | optimal RMSE DA 0.9172 EA 0.9503 
+                 PLS_modeA PLS_modeB BP_structural BP_lam0.25 BP_gsca BP_lam4 BP_gsca_EA   PLSc  CBSEM
+usable              1.0000    1.0000        1.0000     1.0000  1.0000  1.0000     1.0000 1.0000 1.0000
+bias_of_median      0.0048    0.0059        0.0064     0.0035  0.0097  0.0226     0.0095 0.1701 0.1304
+median_abs_error    0.0320    0.0336        0.0339     0.0332  0.0334  0.0377     0.0339 0.1711 0.1442
+path_iqr            0.0640    0.0681        0.0687     0.0662  0.0663  0.0683     0.0658 0.1555 0.1264
+weight_cos          0.9694    0.9757        0.9756     0.9789  0.9514  0.9196     0.9589     NA     NA
+excess_DA_pct       0.6175    0.4786        0.4813     0.5185  0.8890  1.3008     0.7894 0.4538 0.5519
+excess_EA_pct       0.4582    0.4065        0.4085     0.4166  0.6626  0.9118     0.4564 0.4424 0.4587
+RMSE minus PLS_modeA, paired over replications (each with its own test set): DA then EA
+     PLS_modeB BP_structural BP_lam0.25  BP_gsca  BP_lam4 BP_gsca_EA     PLSc    CBSEM
+diff  -1.3e-03      -1.2e-03   -9.1e-04  2.5e-03  6.3e-03    1.6e-03 -1.5e-03 -6.0e-04
+p      7.6e-36       4.0e-35    9.9e-85 8.4e-131 1.9e-155    7.0e-99  5.5e-42  4.7e-06
+diff  -4.9e-04      -4.7e-04   -4.0e-04  1.9e-03  4.3e-03   -1.7e-05 -1.5e-04  5.2e-06
+p      1.2e-06       2.8e-06    2.2e-37 2.1e-106 1.5e-124    7.8e-01  1.4e-01  9.7e-01
+
+==== heavy_tails | composite | n = 300 | reps 200 | optimal RMSE DA 0.9156 EA 0.9484 
+                 PLS_modeA PLS_modeB BP_structural BP_lam0.25 BP_gsca BP_lam4 BP_gsca_EA   PLSc  CBSEM
+usable              1.0000    1.0000        1.0000     1.0000  1.0000  1.0000     1.0000 1.0000 0.9850
+bias_of_median      0.0041    0.0107        0.0128     0.0064  0.0100  0.0208     0.0101 0.1895 0.1478
+median_abs_error    0.0486    0.0506        0.0528     0.0498  0.0500  0.0558     0.0499 0.2119 0.1690
+path_iqr            0.0971    0.0981        0.1007     0.0998  0.0986  0.1017     0.1002 0.2430 0.2073
+weight_cos          0.9642    0.9498        0.9492     0.9687  0.9489  0.9189     0.9545     NA     NA
+excess_DA_pct       0.8566    0.8729        0.8848     0.7957  1.0988  1.4943     1.0075 0.7714 0.8875
+excess_EA_pct       0.6168    0.7005        0.7043     0.6006  0.8090  1.0485     0.7264 0.6623 0.6456
+RMSE minus PLS_modeA, paired over replications (each with its own test set): DA then EA
+     PLS_modeB BP_structural BP_lam0.25 BP_gsca BP_lam4 BP_gsca_EA     PLSc   CBSEM
+diff   1.5e-04       2.6e-04   -5.6e-04 2.2e-03 5.8e-03    1.4e-03 -8.4e-04 0.00028
+p      3.5e-01       1.2e-01    2.3e-23 7.1e-76 1.6e-74    3.7e-51  3.9e-11 0.17000
+diff   8.0e-04       8.3e-04   -1.5e-04 1.8e-03 4.1e-03    1.0e-03  3.9e-04 0.00026
+p      1.7e-05       7.6e-06    4.7e-04 5.1e-63 4.8e-74    8.7e-15  2.0e-02 0.11000
+
+==== omitted_path | composite | n = 300 | reps 200 | optimal RMSE DA 0.8972 EA 0.926 
+                 PLS_modeA PLS_modeB BP_structural BP_lam0.25 BP_gsca BP_lam4 BP_gsca_EA   PLSc  CBSEM
+usable              1.0000    1.0000        1.0000     1.0000  1.0000  1.0000     1.0000 1.0000 0.0450
+bias_of_median      0.0054    0.0050        0.0059     0.0026  0.0102  0.0230     0.0107 0.1653 0.1285
+median_abs_error    0.0309    0.0315        0.0324     0.0320  0.0327  0.0375     0.0324 0.1693 0.1965
+path_iqr            0.0611    0.0609        0.0620     0.0640  0.0619  0.0625     0.0631 0.1477 0.2058
+weight_cos          0.9698    0.9809        0.9804     0.9823  0.9566  0.9231     0.9657     NA     NA
+excess_DA_pct       0.6754    0.4757        0.4805     0.5163  0.9365  1.4788     0.8078 0.4240 0.6182
+excess_EA_pct       0.9069    0.7746        0.7744     0.8028  1.2066  1.6372     0.4473 0.4418 0.4994
+RMSE minus PLS_modeA, paired over replications (each with its own test set): DA then EA
+     PLS_modeB BP_structural BP_lam0.25  BP_gsca  BP_lam4 BP_gsca_EA     PLSc    CBSEM
+diff  -1.8e-03      -1.7e-03   -1.4e-03  2.3e-03  7.2e-03    1.2e-03 -1.6e-03 -2.4e-03
+p      1.4e-44       1.7e-43    1.1e-89 1.9e-125 2.8e-154    7.5e-72  2.7e-03  3.3e-02
+diff  -1.2e-03      -1.2e-03   -9.6e-04  2.8e-03  6.8e-03   -4.3e-03 -3.7e-03 -5.2e-03
+p      8.4e-21       5.4e-21    7.4e-72 1.6e-119 1.8e-138    1.5e-98  4.7e-05  1.2e-05
+
+==== base | factor | n = 300 | reps 200 | optimal RMSE DA 0.9369 EA 0.964 
+                 PLS_modeA PLS_modeB BP_structural BP_lam0.25 BP_gsca BP_lam4 BP_gsca_EA   PLSc  CBSEM
+usable              1.0000    1.0000        1.0000     1.0000  1.0000  1.0000     1.0000 1.0000 1.0000
+bias_of_median      0.0635    0.0560        0.0550     0.0606  0.0655  0.0683     0.0644 0.0080 0.0062
+median_abs_error    0.0679    0.0637        0.0635     0.0662  0.0701  0.0730     0.0691 0.0507 0.0507
+path_iqr            0.0700    0.0711        0.0723     0.0723  0.0709  0.0707     0.0707 0.1014 0.1022
+weight_cos          0.9413    0.9454        0.9453     0.9526  0.9326  0.9203     0.9378     NA     NA
+excess_DA_pct       0.4671    0.5401        0.5466     0.4448  0.4886  0.5216     0.4722 0.4394 0.3695
+excess_EA_pct       0.3411    0.4016        0.4061     0.3285  0.3616  0.3830     0.3886 0.3234 0.2695
+RMSE minus PLS_modeA, paired over replications (each with its own test set): DA then EA
+     PLS_modeB BP_structural BP_lam0.25 BP_gsca BP_lam4 BP_gsca_EA     PLSc    CBSEM
+diff   6.8e-04       7.4e-04   -2.1e-04 2.0e-04 5.1e-04    4.8e-05 -2.6e-04 -9.2e-04
+p      1.7e-17       1.2e-19    7.1e-36 8.9e-40 1.8e-66    1.4e-03  2.8e-07  1.4e-52
+diff   5.8e-04       6.3e-04   -1.2e-04 2.0e-04 4.0e-04    4.6e-04 -1.7e-04 -6.9e-04
+p      2.4e-14       2.9e-15    1.6e-22 2.7e-30 7.6e-42    8.5e-18  2.3e-04  5.9e-36
+
+==== heavy_tails | factor | n = 300 | reps 200 | optimal RMSE DA 0.9364 EA 0.9632 
+                 PLS_modeA PLS_modeB BP_structural BP_lam0.25 BP_gsca BP_lam4 BP_gsca_EA   PLSc  CBSEM
+usable              1.0000    1.0000        1.0000     1.0000  1.0000  1.0000     1.0000 1.0000 1.0000
+bias_of_median      0.0605    0.0516        0.0505     0.0553  0.0640  0.0684     0.0616 0.0171 0.0096
+median_abs_error    0.0721    0.0684        0.0683     0.0713  0.0759  0.0775     0.0748 0.0733 0.0752
+path_iqr            0.0978    0.1013        0.1044     0.1012  0.1005  0.0999     0.1001 0.1474 0.1508
+weight_cos          0.9342    0.8842        0.8827     0.9392  0.9300  0.9197     0.9318     NA     NA
+excess_DA_pct       0.6936    1.1128        1.1388     0.7183  0.7014  0.7204     0.7093 0.7547 0.6471
+excess_EA_pct       0.4685    0.7742        0.7890     0.4858  0.4770  0.4887     0.6811 0.5249 0.4419
+RMSE minus PLS_modeA, paired over replications (each with its own test set): DA then EA
+     PLS_modeB BP_structural BP_lam0.25 BP_gsca BP_lam4 BP_gsca_EA    PLSc    CBSEM
+diff   3.9e-03       4.2e-03    0.00023 7.3e-05 2.5e-04    1.5e-04 6.6e-04 -0.00043
+p      1.7e-14       4.3e-15    0.00026 5.0e-02 9.8e-06    1.4e-03 3.2e-11  0.00005
+diff   2.9e-03       3.1e-03    0.00017 8.2e-05 2.0e-04    2.0e-03 6.2e-04 -0.00026
+p      2.7e-17       1.4e-17    0.00130 7.1e-02 2.1e-03    3.6e-26 3.0e-10  0.00110
+
+==== omitted_path | factor | n = 300 | reps 200 | optimal RMSE DA 0.9211 EA 0.9462 
+                 PLS_modeA PLS_modeB BP_structural BP_lam0.25 BP_gsca BP_lam4 BP_gsca_EA   PLSc  CBSEM
+usable              1.0000    1.0000        1.0000     1.0000  1.0000  1.0000     1.0000 1.0000 1.0000
+bias_of_median      0.0727    0.0622        0.0622     0.0682  0.0743  0.0771     0.0733 0.0040 0.0305
+median_abs_error    0.0749    0.0690        0.0693     0.0733  0.0762  0.0781     0.0757 0.0528 0.0615
+path_iqr            0.0682    0.0707        0.0709     0.0696  0.0700  0.0685     0.0702 0.1036 0.1102
+weight_cos          0.9422    0.9544        0.9538     0.9566  0.9357  0.9217     0.9421     NA     NA
+excess_DA_pct       0.5074    0.5584        0.5654     0.4677  0.5280  0.5761     0.5087 0.4496 0.4164
+excess_EA_pct       0.8307    0.8770        0.8788     0.7935  0.8608  0.9045     0.4287 0.6046 0.4559
+RMSE minus PLS_modeA, paired over replications (each with its own test set): DA then EA
+     PLS_modeB BP_structural BP_lam0.25 BP_gsca BP_lam4 BP_gsca_EA     PLSc     CBSEM
+diff   4.7e-04       5.3e-04   -3.7e-04 1.9e-04 6.3e-04    1.1e-05 -5.3e-04  -8.4e-04
+p      1.9e-08       1.3e-09    4.7e-53 1.8e-35 1.5e-73    4.2e-01  1.3e-20   1.5e-33
+diff   4.4e-04       4.5e-04   -3.5e-04 2.8e-04 7.0e-04   -3.8e-03 -2.1e-03  -3.5e-03
+p      1.3e-05       1.5e-05    4.2e-56 7.6e-40 2.1e-64    3.9e-72  3.0e-84  1.0e-100
+
+==== base | composite | n = 1000 | reps 200 | optimal RMSE DA 0.9172 EA 0.9503 
+                 PLS_modeA PLS_modeB BP_structural BP_lam0.25 BP_gsca BP_lam4 BP_gsca_EA   PLSc  CBSEM
+usable              1.0000    1.0000        1.0000     1.0000  1.0000  1.0000     1.0000 1.0000 1.0000
+bias_of_median      0.0058    0.0021        0.0020     0.0018  0.0116  0.0229     0.0115 0.1677 0.1378
+median_abs_error    0.0186    0.0180        0.0185     0.0181  0.0203  0.0278     0.0203 0.1679 0.1437
+path_iqr            0.0351    0.0357        0.0357     0.0366  0.0367  0.0386     0.0365 0.0779 0.0740
+weight_cos          0.9718    0.9928        0.9928     0.9849  0.9524  0.9197     0.9618     NA     NA
+excess_DA_pct       0.3689    0.1379        0.1384     0.2526  0.6595  1.0786     0.5394 0.1605 0.2769
+excess_EA_pct       0.2632    0.1128        0.1137     0.2057  0.4903  0.7465     0.1870 0.1858 0.2273
+RMSE minus PLS_modeA, paired over replications (each with its own test set): DA then EA
+     PLS_modeB BP_structural BP_lam0.25  BP_gsca  BP_lam4 BP_gsca_EA     PLSc    CBSEM
+diff  -2.1e-03      -2.1e-03   -1.1e-03  2.7e-03  6.5e-03    1.6e-03 -1.9e-03 -8.4e-04
+p     3.9e-106      4.2e-106   8.9e-136 2.9e-174 3.2e-192   1.6e-137  9.2e-89  1.6e-21
+diff  -1.4e-03      -1.4e-03   -5.5e-04  2.2e-03  4.6e-03   -7.2e-04 -7.4e-04 -3.4e-04
+p      2.1e-76       1.1e-75    3.3e-98 7.6e-153 3.7e-168    1.9e-64  3.6e-27  2.1e-06
+median path estimates; reference: 0.5 0.3 0.4 0.2 0.5 
+       PLS_modeA PLS_modeB BP_structural BP_lam0.25 BP_gsca BP_lam4 BP_gsca_EA  PLSc CBSEM
+paths1     0.492     0.506         0.506      0.498   0.478   0.462      0.489 0.695 0.658
+paths2     0.301     0.303         0.303      0.301   0.297   0.291      0.307 0.326 0.282
+paths3     0.391     0.400         0.400      0.397   0.387   0.374      0.379 0.539 0.550
+paths4     0.202     0.201         0.201      0.199   0.200   0.203      0.200 0.039 0.077
+paths5     0.491     0.499         0.499      0.498   0.481   0.461      0.481 0.818 0.740
+
+==== heavy_tails | composite | n = 1000 | reps 200 | optimal RMSE DA 0.9168 EA 0.9499 
+                 PLS_modeA PLS_modeB BP_structural BP_lam0.25 BP_gsca BP_lam4 BP_gsca_EA   PLSc  CBSEM
+usable              1.0000    1.0000        1.0000     1.0000  1.0000  1.0000     1.0000 1.0000 1.0000
+bias_of_median      0.0054    0.0041        0.0047     0.0019  0.0113  0.0234     0.0117 0.1664 0.1285
+median_abs_error    0.0292    0.0278        0.0281     0.0290  0.0305  0.0345     0.0295 0.1726 0.1395
+path_iqr            0.0567    0.0583        0.0584     0.0583  0.0582  0.0582     0.0590 0.1428 0.1122
+weight_cos          0.9707    0.9818        0.9818     0.9816  0.9522  0.9201     0.9603     NA     NA
+excess_DA_pct       0.4487    0.2976        0.2982     0.3480  0.7204  1.1268     0.6116 0.2903 0.4083
+excess_EA_pct       0.3053    0.2309        0.2316     0.2584  0.5161  0.7679     0.2876 0.2787 0.3124
+RMSE minus PLS_modeA, paired over replications (each with its own test set): DA then EA
+     PLS_modeB BP_structural BP_lam0.25  BP_gsca  BP_lam4 BP_gsca_EA     PLSc    CBSEM
+diff  -1.4e-03      -1.4e-03   -9.2e-04  2.5e-03  6.2e-03    1.5e-03 -1.5e-03 -3.7e-04
+p      2.5e-25       2.8e-25    1.3e-69 1.0e-126 2.0e-148    5.1e-95  5.3e-37  5.5e-03
+diff  -7.1e-04      -7.0e-04   -4.4e-04  2.0e-03  4.4e-03   -1.7e-04 -2.5e-04  6.8e-05
+p      1.0e-09       2.2e-09    1.4e-39 9.2e-102 4.3e-116    5.3e-03  7.3e-03  5.8e-01
+median path estimates; reference: 0.5 0.3 0.4 0.2 0.5 
+       PLS_modeA PLS_modeB BP_structural BP_lam0.25 BP_gsca BP_lam4 BP_gsca_EA  PLSc CBSEM
+paths1     0.494     0.508         0.509      0.500   0.480   0.462      0.492 0.697 0.657
+paths2     0.298     0.303         0.304      0.303   0.296   0.289      0.309 0.320 0.285
+paths3     0.393     0.398         0.397      0.397   0.389   0.375      0.380 0.539 0.539
+paths4     0.206     0.203         0.203      0.202   0.202   0.204      0.202 0.037 0.094
+paths5     0.493     0.504         0.504      0.501   0.480   0.460      0.481 0.813 0.725
+
+==== omitted_path | composite | n = 1000 | reps 200 | optimal RMSE DA 0.8971 EA 0.9256 
+                 PLS_modeA PLS_modeB BP_structural BP_lam0.25 BP_gsca BP_lam4 BP_gsca_EA   PLSc  CBSEM
+usable              1.0000    1.0000        1.0000     1.0000  1.0000  1.0000     1.0000 1.0000 0.0100
+bias_of_median      0.0076    0.0034        0.0036     0.0038  0.0131  0.0241     0.0130 0.1638 0.1226
+median_abs_error    0.0179    0.0166        0.0166     0.0170  0.0201  0.0295     0.0200 0.1603 0.1161
+path_iqr            0.0339    0.0328        0.0328     0.0340  0.0350  0.0355     0.0344 0.0784 0.0170
+weight_cos          0.9723    0.9941        0.9940     0.9876  0.9580  0.9235     0.9686     NA     NA
+excess_DA_pct       0.4336    0.1460        0.1472     0.2558  0.7169  1.2781     0.5777    NaN 0.3002
+excess_EA_pct       0.7286    0.5086        0.5083     0.6192  1.0505  1.4885     0.1929    NaN 0.2908
+RMSE minus PLS_modeA, paired over replications (each with its own test set): DA then EA
+     PLS_modeB BP_structural BP_lam0.25  BP_gsca  BP_lam4 BP_gsca_EA PLSc   CBSEM
+diff  -2.6e-03      -2.6e-03   -1.6e-03  2.5e-03  7.6e-03    1.3e-03  NaN -0.0018
+p     3.7e-110      2.7e-110   4.4e-139 4.2e-173 8.2e-196   1.6e-118   NA      NA
+diff  -2.0e-03      -2.0e-03   -1.0e-03  3.0e-03  7.0e-03   -5.0e-03  NaN -0.0039
+p      7.3e-88       4.7e-88   2.3e-119 1.0e-160 4.7e-181   1.2e-144   NA      NA
+median path estimates; reference: 0.5 0.3 0.4 0.297 0.597 
+       PLS_modeA PLS_modeB BP_structural BP_lam0.25 BP_gsca BP_lam4 BP_gsca_EA  PLSc CBSEM
+paths1     0.487     0.498         0.498      0.492   0.475   0.458      0.485 0.688 0.732
+paths2     0.299     0.305         0.306      0.302   0.294   0.290      0.307 0.323 0.378
+paths3     0.388     0.394         0.393      0.394   0.385   0.372      0.376 0.530 0.516
+paths4     0.296     0.295         0.295      0.295   0.293   0.295      0.293 0.156 0.278
+paths5     0.585     0.598         0.599      0.596   0.581   0.558      0.581 0.934 0.765
+
+==== base | factor | n = 1000 | reps 200 | optimal RMSE DA 0.9367 EA 0.9639 
+                 PLS_modeA PLS_modeB BP_structural BP_lam0.25 BP_gsca BP_lam4 BP_gsca_EA   PLSc  CBSEM
+usable              1.0000    1.0000        1.0000     1.0000  1.0000  1.0000     1.0000 1.0000 1.0000
+bias_of_median      0.0708    0.0661        0.0659     0.0686  0.0719  0.0731     0.0711 0.0038 0.0040
+median_abs_error    0.0745    0.0696        0.0697     0.0720  0.0759  0.0782     0.0759 0.0284 0.0280
+path_iqr            0.0379    0.0374        0.0378     0.0380  0.0378  0.0376     0.0377 0.0573 0.0556
+weight_cos          0.9446    0.9804        0.9803     0.9591  0.9336  0.9206     0.9405     NA     NA
+excess_DA_pct       0.2250    0.1567        0.1574     0.1847  0.2544  0.2922     0.2297 0.1317 0.1118
+excess_EA_pct       0.1745    0.1346        0.1349     0.1540  0.2001  0.2227     0.1466 0.0965 0.0818
+RMSE minus PLS_modeA, paired over replications (each with its own test set): DA then EA
+     PLS_modeB BP_structural BP_lam0.25  BP_gsca  BP_lam4 BP_gsca_EA     PLSc    CBSEM
+diff  -6.4e-04      -6.3e-04   -3.8e-04  2.8e-04  6.3e-04    4.4e-05 -8.7e-04 -1.1e-03
+p      4.8e-49       7.1e-48   5.4e-119 4.5e-104 3.1e-125    2.4e-11  8.9e-83  5.0e-99
+diff  -3.8e-04      -3.8e-04   -2.0e-04  2.5e-04  4.6e-04   -2.7e-04 -7.5e-04 -8.9e-04
+p      8.3e-20       1.5e-19    1.2e-86  1.6e-86  7.6e-98    1.7e-26  2.3e-60  1.6e-75
+median path estimates; reference: 0.5 0.3 0.4 0.2 0.5 
+       PLS_modeA PLS_modeB BP_structural BP_lam0.25 BP_gsca BP_lam4 BP_gsca_EA  PLSc CBSEM
+paths1     0.384     0.390         0.391      0.386   0.382   0.379      0.384 0.495 0.497
+paths2     0.259     0.265         0.265      0.259   0.257   0.257      0.261 0.295 0.297
+paths3     0.327     0.333         0.333      0.331   0.325   0.324      0.324 0.404 0.406
+paths4     0.205     0.207         0.207      0.204   0.205   0.204      0.205 0.201 0.205
+paths5     0.382     0.389         0.389      0.386   0.381   0.379      0.381 0.496 0.496
+
+==== heavy_tails | factor | n = 1000 | reps 200 | optimal RMSE DA 0.9373 EA 0.9639 
+                 PLS_modeA PLS_modeB BP_structural BP_lam0.25 BP_gsca BP_lam4 BP_gsca_EA   PLSc  CBSEM
+usable              1.0000    1.0000        1.0000     1.0000  1.0000  1.0000     1.0000 1.0000 1.0000
+bias_of_median      0.0687    0.0644        0.0643     0.0669  0.0700  0.0719     0.0690 0.0032 0.0049
+median_abs_error    0.0748    0.0691        0.0690     0.0716  0.0754  0.0774     0.0751 0.0429 0.0430
+path_iqr            0.0578    0.0590        0.0591     0.0582  0.0593  0.0590     0.0583 0.0866 0.0873
+weight_cos          0.9429    0.9592        0.9591     0.9557  0.9330  0.9203     0.9390     NA     NA
+excess_DA_pct       0.2919    0.3201        0.3221     0.2610  0.3181  0.3536     0.2979 0.2437 0.1905
+excess_EA_pct       0.2184    0.2508        0.2511     0.2013  0.2411  0.2636     0.2365 0.1782 0.1356
+RMSE minus PLS_modeA, paired over replications (each with its own test set): DA then EA
+     PLS_modeB BP_structural BP_lam0.25 BP_gsca BP_lam4 BP_gsca_EA     PLSc    CBSEM
+diff   0.00026       0.00028   -2.9e-04 2.5e-04 5.8e-04    5.6e-05 -4.4e-04 -9.5e-04
+p      0.01800       0.01100    5.2e-51 3.3e-37 1.3e-59    5.4e-04  2.1e-14  8.5e-51
+diff   0.00031       0.00031   -1.6e-04 2.2e-04 4.4e-04    1.7e-04 -3.8e-04 -8.0e-04
+p      0.00710       0.00640    2.6e-25 7.8e-28 4.6e-39    1.3e-03  5.6e-09  2.1e-34
+median path estimates; reference: 0.5 0.3 0.4 0.2 0.5 
+       PLS_modeA PLS_modeB BP_structural BP_lam0.25 BP_gsca BP_lam4 BP_gsca_EA  PLSc CBSEM
+paths1     0.387     0.397         0.398      0.390   0.383   0.379      0.387 0.500 0.493
+paths2     0.267     0.268         0.269      0.267   0.264   0.262      0.268 0.306 0.305
+paths3     0.323     0.329         0.328      0.325   0.321   0.320      0.318 0.398 0.393
+paths4     0.204     0.209         0.209      0.205   0.201   0.201      0.201 0.195 0.203
+paths5     0.384     0.394         0.394      0.388   0.382   0.380      0.382 0.503 0.503
+
+==== omitted_path | factor | n = 1000 | reps 200 | optimal RMSE DA 0.9212 EA 0.9463 
+                 PLS_modeA PLS_modeB BP_structural BP_lam0.25 BP_gsca BP_lam4 BP_gsca_EA   PLSc  CBSEM
+usable              1.0000    1.0000        1.0000     1.0000  1.0000  1.0000     1.0000 1.0000 1.0000
+bias_of_median      0.0737    0.0687        0.0687     0.0712  0.0747  0.0771     0.0740 0.0038 0.0297
+median_abs_error    0.0755    0.0705        0.0707     0.0742  0.0759  0.0776     0.0750 0.0283 0.0371
+path_iqr            0.0382    0.0391        0.0390     0.0396  0.0385  0.0382     0.0385 0.0559 0.0591
+weight_cos          0.9446    0.9807        0.9806     0.9628  0.9368  0.9220     0.9453     NA     NA
+excess_DA_pct       0.2535    0.1651        0.1664     0.1929  0.2806  0.3337     0.2489 0.1343 0.1364
+excess_EA_pct       0.6638    0.5916        0.5913     0.6210  0.7009  0.7437     0.1586 0.3698 0.2519
+RMSE minus PLS_modeA, paired over replications (each with its own test set): DA then EA
+     PLS_modeB BP_structural BP_lam0.25 BP_gsca  BP_lam4 BP_gsca_EA      PLSc     CBSEM
+diff  -8.1e-04      -8.0e-04   -5.6e-04 2.5e-04  7.4e-04   -4.3e-05  -1.1e-03  -1.1e-03
+p      2.3e-55       2.8e-54   1.2e-126 7.0e-96 1.3e-131    6.0e-08   1.1e-83   4.4e-73
+diff  -6.8e-04      -6.9e-04   -4.0e-04 3.5e-04  7.6e-04   -4.8e-03  -2.8e-03  -3.9e-03
+p      1.0e-39       4.0e-40   3.1e-107 3.9e-81 8.4e-101   5.1e-131  1.5e-147  9.2e-142
+median path estimates; reference: 0.5 0.3 0.4 0.297 0.597 
+       PLS_modeA PLS_modeB BP_structural BP_lam0.25 BP_gsca BP_lam4 BP_gsca_EA  PLSc CBSEM
+paths1     0.387     0.396         0.397      0.390   0.385   0.381      0.388 0.503 0.524
+paths2     0.259     0.264         0.264      0.260   0.258   0.257      0.261 0.298 0.363
+paths3     0.329     0.332         0.331      0.332   0.328   0.324      0.326 0.404 0.366
+paths4     0.284     0.283         0.284      0.284   0.283   0.283      0.283 0.291 0.297
+paths5     0.466     0.474         0.474      0.471   0.466   0.463      0.466 0.601 0.623
+
+==== collinear | composite | n = 100 | reps 200 | optimal RMSE DA 0.8464 EA 0.9095 
+                 PLS_modeA PLS_modeB BP_structural BP_lam0.25 BP_gsca BP_lam4 BP_gsca_EA   PLSc  CBSEM
+usable              1.0000    1.0000        1.0000     1.0000  1.0000  1.0000     1.0000 1.0000 1.0000
+bias_of_median      0.0071    0.0160        0.0183     0.0103  0.0069  0.0079     0.0077 0.0186 0.0198
+median_abs_error    0.0525    0.0606        0.0634     0.0579  0.0547  0.0531     0.0551 0.0604 0.0622
+path_iqr            0.1058    0.1177        0.1251     0.1152  0.1091  0.1070     0.1120 0.1185 0.1240
+weight_cos          0.8903    0.7929        0.7906     0.9068  0.8996  0.8844     0.8947     NA     NA
+excess_DA_pct       1.4496    2.0836        2.1603     1.4531  1.4425  1.4691     1.4772 1.6327 1.4973
+excess_EA_pct       1.0362    1.6490        1.6853     1.0399  1.0355  1.0544     1.2122 1.2634 1.0747
+RMSE minus PLS_modeA, paired over replications (each with its own test set): DA then EA
+     PLS_modeB BP_structural BP_lam0.25  BP_gsca BP_lam4 BP_gsca_EA    PLSc   CBSEM
+diff   5.4e-03       6.0e-03    3.1e-05 -6.0e-05 1.7e-04    2.3e-04 1.8e-03 4.0e-04
+p      9.7e-41       4.1e-43    7.4e-01  8.0e-03 1.2e-22    2.0e-02 1.9e-11 1.7e-12
+diff   5.6e-03       5.9e-03    3.5e-05 -5.9e-06 1.7e-04    1.6e-03 2.0e-03 3.5e-04
+p      1.4e-28       2.0e-30    7.6e-01  8.0e-01 4.3e-13    3.0e-15 2.4e-07 1.1e-08
+
+==== collinear | composite | n = 300 | reps 200 | optimal RMSE DA 0.8461 EA 0.9094 
+                 PLS_modeA PLS_modeB BP_structural BP_lam0.25 BP_gsca BP_lam4 BP_gsca_EA   PLSc  CBSEM
+usable              1.0000    1.0000        1.0000     1.0000  1.0000  1.0000     1.0000 1.0000 1.0000
+bias_of_median      0.0068    0.0061        0.0063     0.0024  0.0049  0.0070     0.0038 0.0144 0.0132
+median_abs_error    0.0328    0.0330        0.0329     0.0331  0.0330  0.0327     0.0331 0.0382 0.0384
+path_iqr            0.0659    0.0656        0.0660     0.0655  0.0659  0.0661     0.0657 0.0714 0.0727
+weight_cos          0.8916    0.9146        0.9141     0.9369  0.9048  0.8853     0.9129     NA     NA
+excess_DA_pct       0.6565    0.6758        0.6827     0.5556  0.6280  0.6711     0.5994 0.5944 0.6753
+excess_EA_pct       0.4507    0.5262        0.5309     0.4003  0.4407  0.4630     0.4342 0.4405 0.4723
+RMSE minus PLS_modeA, paired over replications (each with its own test set): DA then EA
+     PLS_modeB BP_structural BP_lam0.25  BP_gsca BP_lam4 BP_gsca_EA     PLSc   CBSEM
+diff   1.6e-04       2.2e-04   -8.5e-04 -2.4e-04 1.2e-04   -4.8e-04 -5.6e-04 1.6e-04
+p      1.2e-01       4.2e-02    1.1e-70  1.3e-77 3.9e-62    3.0e-34  6.7e-11 1.7e-10
+diff   6.9e-04       7.3e-04   -4.6e-04 -9.0e-05 1.1e-04   -1.5e-04 -1.0e-04 2.0e-04
+p      7.0e-07       3.1e-07    6.9e-25  3.0e-25 1.9e-36    2.5e-02  4.0e-01 1.4e-09
+
+==== collinear | composite | n = 1000 | reps 200 | optimal RMSE DA 0.8461 EA 0.9093 
+                 PLS_modeA PLS_modeB BP_structural BP_lam0.25 BP_gsca BP_lam4 BP_gsca_EA   PLSc  CBSEM
+usable              1.0000    1.0000        1.0000     1.0000  1.0000  1.0000     1.0000 1.0000 1.0000
+bias_of_median      0.0052    0.0016        0.0014     0.0023  0.0044  0.0056     0.0037 0.0156 0.0154
+median_abs_error    0.0193    0.0185        0.0185     0.0187  0.0194  0.0192     0.0192 0.0249 0.0255
+path_iqr            0.0370    0.0366        0.0369     0.0371  0.0368  0.0371     0.0367 0.0415 0.0412
+weight_cos          0.8915    0.9723        0.9723     0.9461  0.9054  0.8852     0.9183     NA     NA
+excess_DA_pct       0.3765    0.1953        0.1958     0.2539  0.3455  0.3900     0.2973 0.2117 0.3878
+excess_EA_pct       0.2601    0.1506        0.1508     0.1926  0.2479  0.2717     0.1776 0.1588 0.2758
+RMSE minus PLS_modeA, paired over replications (each with its own test set): DA then EA
+     PLS_modeB BP_structural BP_lam0.25   BP_gsca  BP_lam4 BP_gsca_EA      PLSc   CBSEM
+diff  -1.5e-03      -1.5e-03   -1.0e-03  -2.6e-04  1.1e-04   -6.7e-04  -1.4e-03 9.5e-05
+p      1.3e-76       1.3e-76   1.6e-134  4.2e-133 6.9e-112    6.9e-97  2.3e-109 5.6e-13
+diff  -1.0e-03      -9.9e-04   -6.1e-04  -1.1e-04  1.0e-04   -7.5e-04  -9.2e-04 1.4e-04
+p      1.8e-34       1.4e-34    1.3e-81   1.4e-78  1.1e-78    1.0e-58   2.5e-56 1.5e-14
+median path estimates; reference: 0.5 0.3 0.4 0.2 0.5 
+       PLS_modeA PLS_modeB BP_structural BP_lam0.25 BP_gsca BP_lam4 BP_gsca_EA  PLSc CBSEM
+paths1     0.493     0.502         0.503      0.498   0.494   0.492      0.497 0.524 0.523
+paths2     0.296     0.300         0.300      0.297   0.297   0.296      0.300 0.305 0.303
+paths3     0.396     0.403         0.402      0.400   0.397   0.395      0.395 0.416 0.417
+paths4     0.199     0.198         0.198      0.198   0.198   0.199      0.198 0.191 0.192
+paths5     0.490     0.499         0.500      0.495   0.492   0.490      0.492 0.525 0.525

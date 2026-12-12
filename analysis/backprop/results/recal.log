@@ -1,0 +1,24 @@
+
+== mobi EA indicator RMSE
+             PLS PLS_recal GSCA_recal
+in_sample 1.7683    1.7043     1.7053
+out       1.7814    1.7242     1.7242
+p_vs_PLS      NA    0.0000     0.0000
+               PLS PLS_recal GSCA_recal
+Expectation  0.233     0.232      0.233
+Quality      0.334     0.536      0.535
+Value        0.145     0.232      0.233
+Satisfaction 0.374     0.456      0.457
+Complaints   0.154     0.220      0.216
+Loyalty      0.209     0.225      0.225
+
+== corp EA indicator RMSE
+             PLS PLS_recal GSCA_recal
+in_sample 1.2757    1.2730     1.2709
+out       1.2931    1.2915     1.2836
+p_vs_PLS      NA    0.3540     0.0401
+       PLS PLS_recal GSCA_recal
+COMP 0.596     0.596      0.586
+LIKE 0.522     0.523      0.539
+CUSA 0.247     0.251      0.277
+CUSL 0.281     0.282      0.299

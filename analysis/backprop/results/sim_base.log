@@ -1,0 +1,98 @@
+
+==== population: composite  n = 100  reps = 300  | Bayes-optimal prediction RMSE: 0.9174 
+              PLS_modeA PLS_modeB BP_structural BP_lam0.25 BP_gsca BP_lam4   PLSc  CBSEM
+usable           1.0000    1.0000        1.0000     1.0000  1.0000  1.0000 0.8833 0.9700
+mean_abs_bias    0.0074    0.0121        0.0133     0.0088  0.0095  0.0237 0.1703 0.1274
+path_rmse        0.0860    0.0892        0.0944     0.0912  0.0906  0.0936 0.3077 0.3712
+path_sd          0.0858    0.0881        0.0932     0.0908  0.0901  0.0897 0.2373 0.3429
+max_abs_path     0.7283    0.7599        0.7649     0.7569  0.7189  0.6682 1.8500 4.5798
+weight_cos       0.9607    0.9290        0.9272     0.9599  0.9470  0.9195     NA     NA
+pred_rmse        0.9355    0.9368        0.9372     0.9354  0.9373  0.9405 0.9350 0.9363
+prediction RMSE minus PLS_modeA (paired over replications)
+     PLS_modeB BP_structural BP_lam0.25  BP_gsca   BP_lam4      PLSc    CBSEM
+diff  1.27e-03      1.67e-03  -0.000148 1.82e-03  4.98e-03 -0.000343 0.000754
+p     9.36e-15      4.41e-21   0.007470 1.76e-94 1.96e-125  0.001760 0.000043
+
+==== population: factor  n = 100  reps = 300  | Bayes-optimal prediction RMSE: 0.9369 
+              PLS_modeA PLS_modeB BP_structural BP_lam0.25 BP_gsca BP_lam4   PLSc  CBSEM
+usable           1.0000    1.0000        1.0000     1.0000  1.0000  1.0000 0.9467 1.0000
+mean_abs_bias    0.0653    0.0530        0.0523     0.0592  0.0686  0.0735 0.0120 0.0075
+path_rmse        0.1156    0.1139        0.1202     0.1158  0.1205  0.1234 0.1419 0.1361
+path_sd          0.0888    0.0976        0.1054     0.0944  0.0912  0.0897 0.1416 0.1360
+max_abs_path     0.6592    0.6706        0.6748     0.6675  0.6608  0.6561 1.0848 0.9608
+weight_cos       0.9335    0.8585        0.8534     0.9349  0.9302  0.9195     NA     NA
+pred_rmse        0.9503    0.9558        0.9567     0.9508  0.9504  0.9505 0.9518 0.9500
+prediction RMSE minus PLS_modeA (paired over replications)
+     PLS_modeB BP_structural BP_lam0.25  BP_gsca  BP_lam4     PLSc     CBSEM
+diff  5.50e-03      6.39e-03   5.43e-04 9.64e-05 2.51e-04 1.52e-03 -0.000296
+p     9.83e-76      3.26e-71   3.10e-27 1.43e-03 1.55e-07 1.24e-35  0.005880
+
+==== population: composite  n = 250  reps = 300  | Bayes-optimal prediction RMSE: 0.9174 
+              PLS_modeA PLS_modeB BP_structural BP_lam0.25 BP_gsca BP_lam4   PLSc  CBSEM
+usable           1.0000    1.0000        1.0000     1.0000  1.0000  1.0000 0.9833 0.9900
+mean_abs_bias    0.0039    0.0050        0.0060     0.0031  0.0110  0.0225 0.1750 0.1473
+path_rmse        0.0568    0.0582        0.0592     0.0586  0.0593  0.0632 0.2523 0.2129
+path_sd          0.0567    0.0580        0.0589     0.0586  0.0581  0.0574 0.1488 0.1374
+max_abs_path     0.6457    0.6617        0.6637     0.6648  0.6473  0.6176 1.5726 1.6819
+weight_cos       0.9685    0.9713        0.9711     0.9771  0.9510  0.9200     NA     NA
+pred_rmse        0.9223    0.9212        0.9213     0.9215  0.9248  0.9285 0.9206 0.9213
+prediction RMSE minus PLS_modeA (paired over replications)
+     PLS_modeB BP_structural BP_lam0.25   BP_gsca   BP_lam4      PLSc     CBSEM
+diff -1.11e-03     -1.05e-03  -7.81e-04  2.52e-03  6.19e-03 -1.71e-03 -9.68e-04
+p     4.95e-42      6.54e-37  3.46e-102 9.12e-181 4.11e-217  1.72e-77  1.79e-18
+
+==== population: factor  n = 250  reps = 300  | Bayes-optimal prediction RMSE: 0.9369 
+              PLS_modeA PLS_modeB BP_structural BP_lam0.25 BP_gsca BP_lam4   PLSc  CBSEM
+usable           1.0000    1.0000        1.0000     1.0000  1.0000  1.0000 1.0000 1.0000
+mean_abs_bias    0.0678    0.0606        0.0602     0.0646  0.0697  0.0724 0.0043 0.0023
+path_rmse        0.0954    0.0895        0.0899     0.0933  0.0980  0.1004 0.0825 0.0803
+path_sd          0.0543    0.0563        0.0574     0.0559  0.0552  0.0548 0.0824 0.0804
+max_abs_path     0.5070    0.5435        0.5466     0.5248  0.5106  0.5034 0.7043 0.6986
+weight_cos       0.9405    0.9338        0.9333     0.9502  0.9324  0.9205     NA     NA
+pred_rmse        0.9396    0.9407        0.9408     0.9394  0.9398  0.9401 0.9395 0.9386
+prediction RMSE minus PLS_modeA (paired over replications)
+     PLS_modeB BP_structural BP_lam0.25  BP_gsca  BP_lam4      PLSc     CBSEM
+diff  1.10e-03      1.16e-03  -2.17e-04 1.61e-04 4.71e-04 -0.000141 -1.01e-03
+p     3.81e-40      4.64e-42   1.49e-42 1.41e-35 4.88e-73  0.002150  8.96e-97
+
+==== population: composite  n = 1000  reps = 300  | Bayes-optimal prediction RMSE: 0.9174 
+              PLS_modeA PLS_modeB BP_structural BP_lam0.25 BP_gsca BP_lam4   PLSc  CBSEM
+usable           1.0000    1.0000        1.0000     1.0000  1.0000  1.0000 1.0000 1.0000
+mean_abs_bias    0.0061    0.0013        0.0014     0.0022  0.0126  0.0242 0.1667 0.1397
+path_rmse        0.0276    0.0273        0.0274     0.0274  0.0312  0.0395 0.2050 0.1665
+path_sd          0.0267    0.0273        0.0274     0.0274  0.0273  0.0273 0.0688 0.0585
+max_abs_path     0.5661    0.5794        0.5800     0.5731  0.5540  0.5353 1.0732 0.9732
+weight_cos       0.9722    0.9927        0.9928     0.9851  0.9526  0.9199     NA     NA
+pred_rmse        0.9135    0.9113        0.9113     0.9124  0.9163  0.9202 0.9114 0.9125
+mean path estimates (truth: 0.5 0.3 0.4 0.2 0.5 )
+       PLS_modeA PLS_modeB BP_structural BP_lam0.25 BP_gsca BP_lam4  PLSc CBSEM
+paths1     0.490     0.502         0.502      0.495   0.476   0.459 0.689 0.655
+paths2     0.297     0.300         0.300      0.298   0.293   0.288 0.315 0.273
+paths3     0.394     0.402         0.401      0.399   0.389   0.375 0.543 0.550
+paths4     0.201     0.200         0.200      0.198   0.199   0.203 0.032 0.076
+paths5     0.490     0.503         0.503      0.498   0.481   0.460 0.819 0.743
+prediction RMSE minus PLS_modeA (paired over replications)
+      PLS_modeB BP_structural BP_lam0.25   BP_gsca BP_lam4       PLSc     CBSEM
+diff  -2.18e-03     -2.18e-03  -1.06e-03  2.81e-03  0.0067  -2.04e-03 -1.02e-03
+p     5.23e-167     1.01e-167  2.57e-210 3.24e-297  0.0000  4.41e-155  1.71e-49
+
+==== population: factor  n = 1000  reps = 300  | Bayes-optimal prediction RMSE: 0.9369 
+              PLS_modeA PLS_modeB BP_structural BP_lam0.25 BP_gsca BP_lam4   PLSc  CBSEM
+usable           1.0000    1.0000        1.0000     1.0000  1.0000  1.0000 1.0000 1.0000
+mean_abs_bias    0.0695    0.0649        0.0648     0.0675  0.0706  0.0723 0.0022 0.0021
+path_rmse        0.0859    0.0805        0.0805     0.0837  0.0874  0.0893 0.0409 0.0396
+path_sd          0.0273    0.0275        0.0277     0.0276  0.0275  0.0275 0.0409 0.0395
+max_abs_path     0.4648    0.4688        0.4694     0.4666  0.4632  0.4615 0.6107 0.6075
+weight_cos       0.9449    0.9792        0.9792     0.9595  0.9338  0.9208     NA     NA
+pred_rmse        0.9350    0.9352        0.9352     0.9349  0.9353  0.9356 0.9349 0.9347
+mean path estimates (truth: 0.5 0.3 0.4 0.2 0.5 )
+       PLS_modeA PLS_modeB BP_structural BP_lam0.25 BP_gsca BP_lam4  PLSc CBSEM
+paths1     0.390     0.399         0.399      0.393   0.387   0.384 0.504 0.503
+paths2     0.260     0.264         0.264      0.261   0.259   0.258 0.298 0.298
+paths3     0.321     0.326         0.325      0.324   0.320   0.318 0.397 0.397
+paths4     0.204     0.205         0.205      0.203   0.203   0.202 0.200 0.200
+paths5     0.386     0.393         0.393      0.389   0.384   0.381 0.502 0.501
+prediction RMSE minus PLS_modeA (paired over replications)
+     PLS_modeB BP_structural BP_lam0.25   BP_gsca   BP_lam4      PLSc     CBSEM
+diff  1.46e-04      1.46e-04  -1.86e-04  2.63e-04  5.43e-04 -1.25e-04 -3.76e-04
+p     5.26e-09      3.10e-09  2.57e-173 6.99e-153 2.19e-182  1.80e-09  6.70e-82

@@ -1,0 +1,30 @@
+
+===== mobi 
+converged: 0.7  converged & admissible: 0.6583333  any warning: 0.3416667 
+
+                                                                       lavaan WARNING: the optimizer warns that a solution has NOT been found 
+                                                                    79                                                                     28 
+lavaan WARNING: the optimizer (NLMINB) claimed the model converged, bu               lavaan WARNING: some estimated ov variances are negative 
+                                                                     8                                                                      5 
+                                                                  <NA>                                                                   <NA> 
+                                                                                                                                              
+CB-SEM std path bootstrap spread over converged resamples: SD vs robust SD (1.4826*MAD)
+               [,1] [,2] [,3] [,4] [,5] [,6] [,7] [,8] [,9] [,10] [,11] [,12]
+sd             0.03 1.84 7.59 6.89 0.83 3.35 3.32 0.08 0.03 12.31 12.33  0.05
+robust         0.02 0.91 2.79 1.46 0.14 1.84 1.89 0.10 0.02  2.64  2.68  0.05
+share_abs_gt_1 0.00 0.57 0.73 0.46 0.05 0.62 0.77 0.00 0.00  0.56  0.58  0.00
+
+===== corp 
+converged: 0.8833333  converged & admissible: 0.8  any warning: 0.2 
+
+                                                                       lavaan WARNING: covariance matrix of latent variables is not positive  
+                                                                    96                                                                     10 
+lavaan WARNING: the optimizer (NLMINB) claimed the model converged, bu lavaan WARNING: the optimizer warns that a solution has NOT been found 
+                                                                    10                                                                      4 
+                                                                  <NA>                                                                   <NA> 
+                                                                                                                                              
+CB-SEM std path bootstrap spread over converged resamples: SD vs robust SD (1.4826*MAD)
+               [,1] [,2] [,3] [,4] [,5] [,6] [,7] [,8] [,9] [,10] [,11] [,12] [,13]
+sd             0.89 1.18 0.23 0.78 0.94 1.56 0.48 1.55 0.15  0.12  0.11  0.12  0.06
+robust         0.32 0.63 0.14 0.53 0.34 0.52 0.18 0.58 0.17  0.12  0.12  0.11  0.08
+share_abs_gt_1 0.10 0.39 0.01 0.11 0.15 0.20 0.03 0.30 0.00  0.00  0.00  0.00  0.00

@@ -1,0 +1,12 @@
+options(width=250); x <- readRDS(commandArgs(TRUE)[1]); meth <- c("PLS_modeA","PLS_modeB","BP_structural","BP_lam0.25","BP_gsca","BP_lam4","BP_gsca_EA","PLSc","CBSEM")
+stat <- function(f) { t <- t(sapply(seq_along(x$res), function(i) { r <- x$res[[i]]; r <- r[sapply(r, is.list)]; tr <- x$pops[[i]]$truth; opt <- do.call(rbind, lapply(r, `[[`, "optimal"))
+  sapply(meth, function(m) { ok <- !sapply(r, function(z) is.null(z[[m]])); M <- do.call(rbind, lapply(r[ok], function(z) z[[m]])); f(M, tr, opt[ok, , drop = FALSE], mean(ok)) }) }))
+  cbind(x$cells, round(t, 3)) }
+cat("failed worker reps per cell:", sapply(x$res, function(r) sum(!sapply(r, is.list))), "\n")
+cat("\nUSABLE share\n"); print(stat(function(M, tr, opt, u) u))
+cat("\nBIAS: mean |median estimate - reference| over the 5 paths\n"); print(stat(function(M, tr, opt, u) mean(abs(apply(M[, 1:5], 2, median) - tr))))
+cat("\nACCURACY: median absolute error of a path estimate\n"); print(stat(function(M, tr, opt, u) median(abs(sweep(M[, 1:5], 2, tr)))))
+cat("\nDA prediction: % excess RMSE over the population-optimal rule (same test set)\n"); print(stat(function(M, tr, opt, u) 100 * mean(M[, "rmse_DA"] / opt[, "rmse_DA"] - 1, na.rm = TRUE)))
+cat("\nEA prediction: % excess RMSE over the population-optimal rule (same test set)\n"); print(stat(function(M, tr, opt, u) 100 * mean(M[, "rmse_EA"] / opt[, "rmse_EA"] - 1, na.rm = TRUE)))
+cat("\nBP convergence share\n"); print(stat(function(M, tr, opt, u) mean(M[, "conv"])))
+cat("\nreference paths per scenario\n"); print(unique(t(sapply(x$pops, function(p) round(p$truth, 3)))))

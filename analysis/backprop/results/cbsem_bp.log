@@ -1,0 +1,23 @@
+
+===== corp | parameters: 80 | max gradient error vs numeric: 6.92e-09 
+lavaan F = 2.36450458 (npar 80) | backprop+BFGS F = 2.36450458 (0.0s, 89 gradient calls) | max |std path diff| = 0.0000
+backprop+Adam (30000 steps, 7s) F = 2.36450589 | max |std path diff| vs lavaan = 0.0001
+20 random starts: F range -24891407066.044167 2.364505 | starts within 1e-4 of best F: 1 
+                     QUAL>COMP PERF>COMP CSOR>COMP ATTR>COMP QUAL>LIKE PERF>LIKE CSOR>LIKE ATTR>LIKE COMP>CUSA LIKE>CUSA COMP>CUSL LIKE>CUSL CUSA>CUSL
+lavaan                   0.097     0.826    -0.051     0.060     0.518    -0.102     0.048     0.431     0.051     0.558    -0.109     0.515     0.485
+backprop                 0.097     0.826    -0.051     0.060     0.518    -0.102     0.048     0.431     0.051     0.558    -0.109     0.515     0.485
+min_over_good_starts    -0.349    -0.136    -0.159     0.173     0.734     0.238     0.453     0.051     0.023     0.209     0.051     0.311     0.142
+max_over_good_starts    -0.349    -0.136    -0.159     0.173     0.734     0.238     0.453     0.051     0.023     0.209     0.051     0.311     0.142
+
+===== mobi | parameters: 59 | max gradient error vs numeric: 3.13e-09 
+lavaan F = 2.30238225 (npar 59) | backprop+BFGS F = 2.30228513 (0.4s, 738 gradient calls) | max |std path diff| = 2.1338
+backprop+Adam (30000 steps, 6s) F = 2.30253189 | max |std path diff| vs lavaan = 2.5818
+20 random starts: F range 2.302285 2.313089 | starts within 1e-4 of best F: 18 
+                     Imag>Expe Expe>Qual Expe>Valu Qual>Valu Imag>Sati Expe>Sati Qual>Sati Valu>Sati Sati>Comp Imag>Loya Sati>Loya Comp>Loya
+lavaan                   0.985     0.997     4.319    -3.631     1.249     2.188    -2.455    -0.015     0.592    -2.672     3.494    -0.016
+backprop                 0.988     0.995     2.185    -1.499     1.380     0.693    -1.142     0.056     0.592    -2.450     3.269    -0.014
+min_over_good_starts     0.987     0.995     2.181    -1.681     1.317     0.690    -1.165     0.043    -0.592    -2.700     3.268    -0.017
+max_over_good_starts     0.988     0.995     2.369    -1.495     1.380     0.755    -1.130     0.056     0.592    -2.448     3.523     0.014
+Warning messages:
+1: In sqrt(diag(f$Phi)) : NaNs produced
+2: In sqrt(diag(f$Phi)) : NaNs produced
