@@ -37,8 +37,11 @@
 # Prediction is evaluated at the indicator level and at the construct level,
 # with a separate comparison for each outcome (endogenous construct).
 #
-# Sections 1-4 define the machinery; sections 5 and 6 apply it to the two
-# models. The whole demo takes a few minutes.
+# Finally every method is bootstrapped on the same resamples, to compare the
+# standard errors of the estimates and the stability of each construct.
+#
+# Sections 1-5 define the machinery; sections 6 and 7 apply it to the two
+# models. The whole demo takes several minutes; lower `nboot` to shorten it.
 
 library(seminr)
 
@@ -297,7 +300,8 @@ compare_estimates <- function(fits) {
       gsca_loss = fwd$loss_sm + fwd$loss_mm)
   })
 
-  result <- list(paths = paths, r_squared = r_squared, weights = weights,
+  result <- list(mm_mask = mask,
+                 paths = paths, r_squared = r_squared, weights = weights,
                  loadings = loadings, score_correlations = score_correlations,
                  losses = losses,
                  composite_correlations = stats::cor(composites[[1]]$construct_scores))
@@ -629,7 +633,111 @@ plot_outcomes <- function(predictions, title) {
   graphics::mtext(title, outer = TRUE, font = 2)
 }
 
-# 5. ECSI model (mobi data) ----
+# 5. Bootstrap standard errors ----
+# Every method is re-estimated on the same bootstrap resamples (cases drawn
+# with replacement), so their standard errors can be compared like for like.
+# The standard error of a parameter is the standard deviation of its
+# bootstrap estimates. The resamples are drawn first (so results do not depend
+# on `cores`) and then estimated in parallel; forked parallelism is not
+# available on Windows, where the resamples are estimated one after another.
+bootstrap_methods <- function(data, fits, measurement_models, structural_model,
+                              nboot = 200,
+                              cores = min(4, parallel::detectCores())) {
+  if (.Platform$OS.type == "windows") cores <- 1
+  net  <- sem_network(fits[[1]])
+  mask <- net$mm_mask
+  path_index <- cbind(net$smMatrix[, "source"], net$smMatrix[, "target"])
+  methods    <- setdiff(names(fits), "LM")     # LM has no model parameters
+  composites <- methods[sapply(fits[methods], is_composite)]
+  item_names <- rownames(mask)[row(mask)[mask]]
+  path_names <- paste(path_index[, 1], "->", path_index[, 2])
+
+  loadings_of <- function(fit) {
+    if (is_composite(fit)) fit$outer_loadings[mask]
+    else fit$factor_loadings[rownames(mask), colnames(mask)][mask]
+  }
+  estimates_of <- function(method_fits) list(
+    paths    = sapply(methods, function(method) if (is.null(method_fits[[method]]))
+      rep(NA, nrow(path_index)) else method_fits[[method]]$path_coef[path_index]),
+    weights  = sapply(composites, function(method) method_fits[[method]]$outer_weights[mask]),
+    loadings = sapply(methods, function(method) if (is.null(method_fits[[method]]))
+      rep(NA, sum(mask)) else loadings_of(method_fits[[method]])))
+
+  # Bootstrap estimates: [parameter, method, resample]
+  original <- estimates_of(fits)
+  resamples <- lapply(seq_len(nboot), function(b) sample(nrow(data), replace = TRUE))
+  boot_estimates <- parallel::mclapply(resamples, function(rows) estimates_of(
+    estimate_all_methods(
+      data[rows, ], measurement_models, structural_model,
+      cbsem_arguments = list(estimator = "ML", se = "none", test = "none"))),
+    mc.cores = cores)
+  boot <- lapply(original, function(x) array(NA, c(dim(x), nboot)))
+  for (b in seq_len(nboot)) for (part in names(boot)) {
+    boot[[part]][, , b] <- boot_estimates[[b]][[part]]
+  }
+
+  standard_error <- function(part, row_names) {
+    se <- apply(boot[[part]], c(1, 2), stats::sd, na.rm = TRUE)
+    dimnames(se) <- list(row_names, colnames(original[[part]]))
+    se
+  }
+  rownames(original$paths) <- path_names
+  path_se   <- standard_error("paths", path_names)
+  weight_se <- standard_error("weights", item_names)
+
+  # Average standard error of the weights of each construct's indicators:
+  # how unstable is the definition of the construct itself?
+  block <- colnames(mask)[col(mask)[mask]]
+  construct_weight_se <- apply(weight_se, 2, function(se) tapply(se, block, mean))
+
+  list(nboot = nboot,
+       # share of resamples in which a method gave no usable model
+       share_failed = stats::setNames(rowMeans(is.na(boot$paths[1, , ])), methods),
+       path_se = path_se,
+       path_t  = original$paths / path_se,
+       # average size of a method's path standard errors relative to the first
+       path_se_ratio = colMeans(path_se / path_se[, 1]),
+       weight_se  = weight_se,
+       loading_se = standard_error("loadings", item_names),
+       construct_weight_se = construct_weight_se[colnames(mask), ])
+}
+
+# Measurement quality of each construct, to set beside its prediction results:
+# number of indicators, average variance extracted (mean squared loading) in
+# the first PLS model and in CB-SEM, and the bootstrap instability of its
+# weights under each composite method.
+construct_diagnostics <- function(estimates, bootstrap) {
+  mask  <- estimates$mm_mask
+  block <- colnames(mask)[col(mask)[mask]]
+  ave   <- function(loadings) tapply(loadings^2, block, mean)[colnames(mask)]
+  weight_se <- bootstrap$construct_weight_se
+  colnames(weight_se) <- paste0("weight_se_", colnames(weight_se))
+  cbind(indicators = colSums(mask),
+        ave_pls    = ave(estimates$loadings[, 1]),
+        ave_cbsem  = if ("CBSEM" %in% colnames(estimates$loadings))
+          ave(estimates$loadings[, "CBSEM"]) else NA,
+        weight_se)
+}
+
+# For every outcome and composite method: the overfit of the outcome's R^2
+# (own score, DA), the bootstrap instability of the weights that define the
+# outcome itself, and of the weights that define its direct antecedents.
+# If overfit is a symptom of unstable weights, the columns should move together.
+outcome_diagnostics <- function(fits, predictions, bootstrap) {
+  net       <- sem_network(fits[[1]])
+  overfit   <- predictions$constructs_DA$own_score_r2_overfit
+  weight_se <- bootstrap$construct_weight_se
+  result <- expand.grid(outcome = rownames(overfit), method = colnames(overfit),
+                        stringsAsFactors = FALSE)
+  index <- cbind(result$outcome, result$method)
+  result$r2_overfit    <- overfit[index]
+  result$own_weight_se <- weight_se[index]
+  result$antecedent_weight_se <- mapply(function(outcome, method)
+    mean(weight_se[net$sm_mask[, outcome], method]), result$outcome, result$method)
+  result
+}
+
+# 6. ECSI model (mobi data) ----
 mobi_modes <- function(weights) constructs(
   composite("Image",        multi_items("IMAG", 1:5), weights = weights),
   composite("Expectation",  multi_items("CUEX", 1:3), weights = weights),
@@ -725,7 +833,35 @@ round(mobi_predictions$constructs_DA$own_score_r2_overfit, 3)
 
 plot_outcomes(mobi_predictions, "ECSI (mobi)")
 
-# 6. Corporate reputation model ----
+# Bootstrap all methods on the same 200 resamples
+set.seed(123)
+mobi_bootstrap <- bootstrap_methods(mobi, mobi_fits, mobi_mms, mobi_sm, nboot = 200)
+
+# Share of resamples in which each method failed to give a model
+mobi_bootstrap$share_failed
+
+# Standard errors of the path coefficients, and each method's average
+# standard error relative to the first method (above 1 = less precise)
+round(mobi_bootstrap$path_se, 3)
+round(mobi_bootstrap$path_se_ratio, 2)
+
+# t-ratios: estimate / standard error (above about 1.96 = significant at 5%)
+round(mobi_bootstrap$path_t, 2)
+
+# Standard errors of the outer weights and loadings
+round(mobi_bootstrap$weight_se, 3)
+round(mobi_bootstrap$loading_se, 3)
+
+# Measurement quality and weight instability of each construct, to read
+# beside the construct-level prediction results above
+round(construct_diagnostics(mobi_estimates, mobi_bootstrap), 3)
+
+# Does an outcome overfit more where the weights behind it are less stable?
+mobi_outcomes <- outcome_diagnostics(mobi_fits, mobi_predictions, mobi_bootstrap)
+cbind(mobi_outcomes[1:2], round(mobi_outcomes[3:5], 3))
+round(stats::cor(mobi_outcomes[3:5]), 2)
+
+# 7. Corporate reputation model ----
 # The four reputation drivers (QUAL, PERF, CSOR, ATTR) are formative; the
 # published model estimates them with Mode B and the other constructs with
 # Mode A. All-Mode-A and all-Mode-B versions are added for comparison.
@@ -817,3 +953,31 @@ round(corp_rep_predictions$constructs_DA$own_score_r2_out_of_sample, 3)
 round(corp_rep_predictions$constructs_DA$own_score_r2_overfit, 3)
 
 plot_outcomes(corp_rep_predictions, "Corporate reputation")
+
+# Bootstrap all methods on the same 200 resamples
+set.seed(123)
+corp_rep_bootstrap <- bootstrap_methods(corp_rep, corp_rep_fits, corp_rep_mms, corp_rep_sm, nboot = 200)
+
+# Share of resamples in which each method failed to give a model
+corp_rep_bootstrap$share_failed
+
+# Standard errors of the path coefficients, and each method's average
+# standard error relative to the first method (above 1 = less precise)
+round(corp_rep_bootstrap$path_se, 3)
+round(corp_rep_bootstrap$path_se_ratio, 2)
+
+# t-ratios: estimate / standard error (above about 1.96 = significant at 5%)
+round(corp_rep_bootstrap$path_t, 2)
+
+# Standard errors of the outer weights and loadings
+round(corp_rep_bootstrap$weight_se, 3)
+round(corp_rep_bootstrap$loading_se, 3)
+
+# Measurement quality and weight instability of each construct, to read
+# beside the construct-level prediction results above
+round(construct_diagnostics(corp_rep_estimates, corp_rep_bootstrap), 3)
+
+# Does an outcome overfit more where the weights behind it are less stable?
+corp_rep_outcomes <- outcome_diagnostics(corp_rep_fits, corp_rep_predictions, corp_rep_bootstrap)
+cbind(corp_rep_outcomes[1:2], round(corp_rep_outcomes[3:5], 3))
+round(stats::cor(corp_rep_outcomes[3:5]), 2)
