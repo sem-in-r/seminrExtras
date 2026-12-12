@@ -18,7 +18,7 @@ demo's functions so that there is one implementation.
 | `lam.R` | Sweep of the weight on the measurement loss (structural + lambda * measurement) |
 | `multi.R`, `multi2.R`, `multi3.R`, `recal.R` | Multi-outcome losses on the two data sets |
 | `cbsem_losses.R`, `factor_losses.R`, `factor_chk.R`, `factor.R`, `sim3.R` | Composite backprop vs factor backprop: indicator-variance objectives, checks, data-set comparison, simulation |
-| `hidden.R` | An unmeasured construct (no indicators) learned by composite and factor backprop |
+| `hidden.R`, `hidden_hoc.R` | An unmeasured construct (no indicators) learned by composite and factor backprop; comparison with a higher-order construct |
 | `sim_population.R` | Populations and specifications shared by the simulations |
 | `sim.R`, `sim_cb.R`, `simsum.R` | First simulation (composite vs common-factor population) |
 | `sim2.R`, `sim2sum.R`, `sim2tab.R` | Extended simulation (heavy tails, omitted path, collinear blocks) |
