@@ -19,6 +19,7 @@ demo's functions so that there is one implementation.
 | `multi.R`, `multi2.R`, `multi3.R`, `recal.R` | Multi-outcome losses on the two data sets |
 | `cbsem_losses.R`, `factor_losses.R`, `factor_chk.R`, `factor.R`, `sim3.R` | Composite backprop vs factor backprop: indicator-variance objectives, checks, data-set comparison, simulation |
 | `hidden.R`, `hidden_hoc.R` | An unmeasured construct (no indicators) learned by composite and factor backprop; comparison with a higher-order construct |
+| `cmb_endo.R` | Simulations: unmeasured method factor (common method bias) and unmeasured confounder (endogeneity) |
 | `sim_population.R` | Populations and specifications shared by the simulations |
 | `sim.R`, `sim_cb.R`, `simsum.R` | First simulation (composite vs common-factor population) |
 | `sim2.R`, `sim2sum.R`, `sim2tab.R` | Extended simulation (heavy tails, omitted path, collinear blocks) |
@@ -70,6 +71,15 @@ demo's functions so that there is one implementation.
    replaces eight paths by six, and loses almost no fit or predictive
    accuracy. Its values are a learned combination of measured scores: it
    carries no information beyond the measured indicators.
+
+8. **Common method bias and endogeneity.** Both need the factor version; a
+   composite cannot separate what it has no separate information about. An
+   unmeasured method factor removes most of the bias when method variance is
+   present and n is large, but it attenuates paths by about 10% when there is
+   no method variance, and is noisier than no correction at n = 300. An
+   unmeasured confounder recovers the true effect only when an instrument is
+   in the model; without one the effect is not identified (same loss, any
+   path value), and with a weak instrument it is very imprecise.
 
 ## Cautions
 
