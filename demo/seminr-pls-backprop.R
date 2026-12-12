@@ -34,6 +34,8 @@
 # PLS (in several weighting modes), the two backprop fits and CB-SEM estimated
 # by lavaan, plus a linear-regression benchmark, predict the indicators of the
 # endogenous constructs in-sample and under repeated k-fold cross-validation.
+# Prediction is evaluated at the indicator level and at the construct level,
+# with a separate comparison for each outcome (endogenous construct).
 #
 # Sections 1-4 define the machinery; sections 5 and 6 apply it to the two
 # models. The whole demo takes a few minutes.
@@ -329,14 +331,21 @@ items_of <- function(net, constructs) {
 }
 
 # Composite-based fits (PLS and backprop) all predict the same way:
-# indicators -> construct scores -> predicted scores -> predicted indicators
-predict_composite <- function(fit, test_data, technique) {
+# indicators -> construct scores -> predicted scores -> predicted indicators.
+# `actual` are the construct scores computed from a case's own indicators;
+# `predicted` are the scores predicted from its antecedents.
+predict_scores <- function(fit, test_data, technique) {
   items  <- rownames(fit$outer_weights)
   X      <- sweep(sweep(as.matrix(test_data[, items]), 2, fit$meanData[items]),
                   2, fit$sdData[items], "/")
-  scores <- X %*% fit$outer_weights
-  predicted_scores <- techniques[[technique]](fit$smMatrix, fit$path_coef, scores)
-  predicted <- predicted_scores %*% t(fit$outer_loadings)
+  actual <- X %*% fit$outer_weights
+  list(actual = actual,
+       predicted = techniques[[technique]](fit$smMatrix, fit$path_coef, actual))
+}
+
+predict_composite <- function(fit, test_data, technique) {
+  items     <- rownames(fit$outer_weights)
+  predicted <- predict_scores(fit, test_data, technique)$predicted %*% t(fit$outer_loadings)
   sweep(sweep(predicted, 2, fit$sdData[items], "*"), 2, fit$meanData[items], "+")
 }
 
@@ -357,9 +366,10 @@ predict_lm <- function(fit, test_data, technique) {
   predicted
 }
 
-# Squared prediction errors of one method; NA if the method has no usable fit.
+# Prediction errors (actual - predicted) of one method for the given
+# indicators; NA if the method has no usable fit.
 # CB-SEM is predicted by seminr's predict() method for CB-SEM models.
-squared_errors <- function(fit, test_data, technique, items) {
+prediction_errors <- function(fit, test_data, technique, items) {
   predicted <- tryCatch(
     if (is.null(fit)) NULL
     else if (inherits(fit, "cbsem_model"))
@@ -368,35 +378,75 @@ squared_errors <- function(fit, test_data, technique, items) {
     else predict_lm(fit, test_data, technique),
     error = function(e) NULL)
   if (is.null(predicted)) return(NA)
-  (as.matrix(test_data[, items]) - predicted[, items])^2
+  as.matrix(test_data[, items]) - predicted[, items]
 }
 
+# Construct-level evaluation uses two different targets for each outcome
+# (endogenous construct):
+#
+#   Scale score : the plain mean of the outcome's indicators, on their original
+#                 scale. It is the same target for every method, so methods can
+#                 be compared directly, including CB-SEM and the LM benchmark.
+#                 A method's predicted scale score is the mean of its predicted
+#                 indicators.
+#   Own score   : the method's own weighted construct score. This is the
+#                 quantity the structural model explains, so its in-sample
+#                 value under DA is the model's R^2. Each method has a different
+#                 target, and only composite methods (PLS, backprop) have one.
+#
+# Both are reported as predictive R^2: 1 - (squared prediction error) /
+# (squared error of predicting the training-sample mean). Out-of-sample this is
+# Q^2_predict: above 0 means the model beats the naive mean, and it can be
+# negative. The gap between in-sample and out-of-sample R^2 is the overfit.
 compare_predictions <- function(data, fits, measurement_models, structural_model,
                                 folds = 10, reps = 3) {
-  net     <- sem_network(fits[[1]])
-  methods <- names(fits)
-  items   <- items_of(net, net$endogenous)
-  rmse    <- function(squared_error) sqrt(mean(squared_error, na.rm = TRUE))
+  net        <- sem_network(fits[[1]])
+  methods    <- names(fits)
+  composites <- methods[sapply(fits, is_composite)]
+  outcomes   <- net$endogenous
+  items      <- items_of(net, outcomes)
+  n          <- nrow(data)
+  rmse       <- function(error) sqrt(mean(error^2, na.rm = TRUE))
 
   # seminr's own predict() and predict_composite() must agree for a PLS model
   predict_check <- max(abs(
     predict(fits[[1]], data, predict_DA)$predicted_items[, items] -
       predict_composite(fits[[1]], data, "DA")[, items]))
 
-  # In-sample squared errors: [case, item, method, technique]
-  in_sample <- array(NA, c(nrow(data), length(items), length(methods), 2),
-                     dimnames = list(NULL, items, methods, names(techniques)))
-  for (method in methods) for (technique in names(techniques)) {
-    in_sample[, , method, technique] <-
-      squared_errors(fits[[method]], data, technique, items)
+  # Indicator errors of every method, the naive (training mean) errors, and
+  # the own-score actual values and errors of the composite methods, for the
+  # cases in `test_data` predicted by the models in `method_fits`
+  evaluate <- function(method_fits, train_data, test_data) {
+    result <- list(
+      items = array(NA, c(nrow(test_data), length(items), length(methods), 2),
+                    dimnames = list(NULL, items, methods, names(techniques))),
+      naive = sweep(as.matrix(test_data[, items]), 2, colMeans(train_data[, items])),
+      own_actual = array(NA, c(nrow(test_data), length(outcomes), length(methods)),
+                         dimnames = list(NULL, outcomes, methods)),
+      own_error  = array(NA, c(nrow(test_data), length(outcomes), length(methods), 2),
+                         dimnames = list(NULL, outcomes, methods, names(techniques))))
+    for (method in methods) for (technique in names(techniques)) {
+      result$items[, , method, technique] <-
+        prediction_errors(method_fits[[method]], test_data, technique, items)
+      if (method %in% composites) {
+        scores <- predict_scores(method_fits[[method]], test_data, technique)
+        result$own_actual[, , method] <- scores$actual[, outcomes]
+        result$own_error[, , method, technique] <-
+          (scores$actual - scores$predicted)[, outcomes]
+      }
+    }
+    result
   }
 
-  # Out-of-sample squared errors: [case, item, method, technique, repetition]
-  out_of_sample <- array(NA, c(dim(in_sample), reps),
-                         dimnames = c(dimnames(in_sample), list(NULL)))
-  bp_converged <- logical(0)
+  # In-sample: fit on all cases, predict the same cases
+  in_sample <- evaluate(fits, data, data)
+
+  # Out-of-sample: the same arrays with a last dimension for the repetition
+  with_reps <- function(x) array(NA, c(dim(x), reps), dimnames = c(dimnames(x), list(NULL)))
+  out_of_sample <- lapply(in_sample, with_reps)
+  bp_converged  <- logical(0)
   for (rep in seq_len(reps)) {
-    fold_of <- sample(rep(seq_len(folds), length.out = nrow(data)))
+    fold_of <- sample(rep(seq_len(folds), length.out = n))
     for (fold in seq_len(folds)) {
       test <- fold_of == fold
       # standard errors and test statistics are not needed for prediction
@@ -405,10 +455,11 @@ compare_predictions <- function(data, fits, measurement_models, structural_model
         cbsem_arguments = list(estimator = "ML", se = "none", test = "none"))
       bp_converged <- c(bp_converged, fold_fits$BP_structural$converged,
                         fold_fits$BP_gsca$converged)
-      for (method in methods) for (technique in names(techniques)) {
-        out_of_sample[test, , method, technique, rep] <-
-          squared_errors(fold_fits[[method]], data[test, ], technique, items)
-      }
+      fold_result <- evaluate(fold_fits, data[!test, ], data[test, ])
+      out_of_sample$items[test, , , , rep]     <- fold_result$items
+      out_of_sample$naive[test, , rep]         <- fold_result$naive
+      out_of_sample$own_actual[test, , , rep]  <- fold_result$own_actual
+      out_of_sample$own_error[test, , , , rep] <- fold_result$own_error
     }
   }
 
@@ -417,43 +468,97 @@ compare_predictions <- function(data, fits, measurement_models, structural_model
   # in that training sample). For a like-for-like comparison all methods are
   # scored only on the cases every method could predict. This favours the
   # failing method: its failures are dropped rather than penalised.
-  all_cases <- out_of_sample
-  unscored  <- apply(is.na(out_of_sample[, 1, , 1, , drop = FALSE]), c(1, 5), any)
-  for (rep in seq_len(reps)) out_of_sample[unscored[, rep], , , , rep] <- NA
+  rmse_all_cases <- t(apply(out_of_sample$items, c(3, 4), rmse))
+  unscored <- apply(is.na(out_of_sample$items[, 1, , 1, , drop = FALSE]), c(1, 5), any)
+  for (rep in seq_len(reps)) {
+    out_of_sample$items[unscored[, rep], , , , rep]     <- NA
+    out_of_sample$naive[unscored[, rep], , rep]         <- NA
+    out_of_sample$own_actual[unscored[, rep], , , rep]  <- NA
+    out_of_sample$own_error[unscored[, rep], , , , rep] <- NA
+  }
+  # In-sample statistics weight each case by the number of repetitions in
+  # which it was scored out-of-sample, so both describe the same cases
   times_scored <- rowSums(!unscored)
+  weighted_ss  <- function(error) colSums(times_scored * error^2)
 
-  # RMSE over all endogenous indicators and the overfit of each method. The
-  # in-sample RMSE weights each case by the number of repetitions in which it
-  # was scored out-of-sample, so both columns describe the same cases.
+  # --- Indicator level: RMSE over all endogenous indicators, and overfit ---
   rmse_table <- function(technique) {
     result <- data.frame(
-      in_sample     = apply(in_sample[, , , technique], 3, function(squared_error)
-        sqrt(stats::weighted.mean(rowMeans(squared_error), times_scored))),
-      out_of_sample = apply(out_of_sample[, , , technique, ], 3, rmse))
+      in_sample     = apply(in_sample$items[, , , technique], 3, function(error)
+        sqrt(stats::weighted.mean(rowMeans(error^2), times_scored))),
+      out_of_sample = apply(out_of_sample$items[, , , technique, ], 3, rmse))
     result$overfit_pct <- 100 * (result$out_of_sample / result$in_sample - 1)
     result
   }
 
   # Are the out-of-sample differences more than noise? A CVPAT-style paired
   # t-test of each method against the first: the loss of a case is its mean
-  # squared prediction error over indicators and repetitions. A negative
-  # difference means the method predicts better than the first method.
-  loss_test <- function(technique) {
-    case_loss <- apply(out_of_sample[, , , technique, ], c(1, 3), mean, na.rm = TRUE)
-    t(sapply(methods[-1], function(method) {
-      test <- stats::t.test(case_loss[, method] - case_loss[, 1])
+  # squared prediction error over repetitions. A negative difference means
+  # the method predicts better than the first method.
+  paired_test <- function(case_loss) {
+    t(apply(case_loss[, -1, drop = FALSE], 2, function(loss) {
+      test <- stats::t.test(loss - case_loss[, 1])
       c(loss_difference = unname(test$estimate), t = unname(test$statistic),
         p_value = test$p.value)
     }))
+  }
+  loss_test <- function(technique) paired_test(
+    apply(out_of_sample$items[, , , technique, ]^2, c(1, 3), mean, na.rm = TRUE))
+
+  # --- Construct level: one row per outcome, one column per method ---
+  # Error of the scale score = mean of the errors of the outcome's indicators
+  to_scale_score <- function(item_errors) sapply(outcomes, function(outcome)
+    rowMeans(item_errors[, items_of(net, outcome), drop = FALSE]))
+
+  construct_tables <- function(technique) {
+    # Scale score, in-sample
+    naive_in <- weighted_ss(to_scale_score(in_sample$naive))
+    scale_r2_in <- sapply(methods, function(method) 1 - weighted_ss(
+      to_scale_score(in_sample$items[, , method, technique])) / naive_in)
+
+    # Scale score, out-of-sample: squared errors [case, outcome, method, rep]
+    scale_out <- array(NA, c(n, length(outcomes), length(methods), reps),
+                       dimnames = list(NULL, outcomes, methods, NULL))
+    naive_out <- array(NA, c(n, length(outcomes), reps))
+    for (rep in seq_len(reps)) {
+      naive_out[, , rep] <- to_scale_score(out_of_sample$naive[, , rep])^2
+      for (method in methods) scale_out[, , method, rep] <-
+          to_scale_score(out_of_sample$items[, , method, technique, rep])^2
+    }
+    scale_r2_out <- 1 - apply(scale_out, c(2, 3), sum, na.rm = TRUE) /
+      apply(naive_out, 2, sum, na.rm = TRUE)
+
+    # Paired test of each method against the first, separately for each outcome
+    case_loss <- apply(scale_out, c(1, 2, 3), mean, na.rm = TRUE)
+    p_values  <- t(sapply(outcomes, function(outcome)
+      paired_test(case_loss[, outcome, ])[, "p_value"]))
+
+    # Own score (composite methods only)
+    own_r2_in <- sapply(composites, function(method)
+      1 - weighted_ss(in_sample$own_error[, , method, technique]) /
+        weighted_ss(in_sample$own_actual[, , method]))
+    own_r2_out <- sapply(composites, function(method)
+      1 - apply(out_of_sample$own_error[, , method, technique, ]^2, 2, sum, na.rm = TRUE) /
+        apply(out_of_sample$own_actual[, , method, ]^2, 2, sum, na.rm = TRUE))
+
+    list(scale_score_r2_in_sample     = scale_r2_in,
+         scale_score_r2_out_of_sample = scale_r2_out,
+         scale_score_r2_overfit       = scale_r2_in - scale_r2_out,
+         scale_score_rmse_out_of_sample = sqrt(apply(scale_out, c(2, 3), mean, na.rm = TRUE)),
+         scale_score_p_value_vs_first = p_values,
+         own_score_r2_in_sample       = own_r2_in,
+         own_score_r2_out_of_sample   = own_r2_out,
+         own_score_r2_overfit         = own_r2_in - own_r2_out)
   }
 
   list(predict_check = predict_check,
        backprop_always_converged = all(bp_converged),
        share_unscored = mean(unscored),
        DA = rmse_table("DA"), EA = rmse_table("EA"),
-       item_rmse_DA = apply(out_of_sample[, , , "DA", ], c(2, 3), rmse),
+       item_rmse_DA = apply(out_of_sample$items[, , , "DA", ], c(2, 3), rmse),
        loss_test_DA = loss_test("DA"), loss_test_EA = loss_test("EA"),
-       rmse_all_cases = t(apply(all_cases, c(3, 4), rmse)))
+       rmse_all_cases = rmse_all_cases,
+       constructs_DA = construct_tables("DA"), constructs_EA = construct_tables("EA"))
 }
 
 # Four panels: learning curves, backprop vs PLS paths, and in-sample against
@@ -497,6 +602,29 @@ plot_comparison <- function(fits, estimates, predictions, title) {
     graphics::axis(1, at = x, labels = rownames(result), las = 2, cex.axis = 0.8)
     graphics::legend("top", c("Out-of-sample", "In-sample"), pch = c(19, 1),
                      horiz = TRUE, bty = "n")
+  }
+  graphics::mtext(title, outer = TRUE, font = 2)
+}
+
+# Construct-level comparison: out-of-sample R^2 of each outcome's scale score,
+# shown as the difference from the first method so that small gaps are visible.
+# Above the dotted line = predicts that outcome better than the first method.
+plot_outcomes <- function(predictions, title) {
+  old_par <- graphics::par(mfrow = c(1, 2), mar = c(7, 4, 3, 1), oma = c(0, 0, 2, 0))
+  on.exit(graphics::par(old_par))
+  for (technique in names(techniques)) {
+    r2 <- predictions[[paste0("constructs_", technique)]]$scale_score_r2_out_of_sample
+    difference <- r2[, -1, drop = FALSE] - r2[, 1]
+    x <- seq_len(nrow(difference))
+    graphics::matplot(x, difference, type = "p", col = "black",
+                      pch = seq_len(ncol(difference)), xaxt = "n", xlab = "",
+                      xlim = c(0.5, nrow(difference) + 0.5),
+                      ylab = paste("Out-of-sample R^2 minus", colnames(r2)[1]),
+                      main = paste("Outcome prediction:", technique))
+    graphics::abline(h = 0, lty = 3)
+    graphics::axis(1, at = x, labels = rownames(difference), las = 2, cex.axis = 0.8)
+    graphics::legend("bottomleft", colnames(difference), pch = seq_len(ncol(difference)),
+                     bty = "n", cex = 0.8)
   }
   graphics::mtext(title, outer = TRUE, font = 2)
 }
@@ -575,6 +703,28 @@ round(mobi_predictions$rmse_all_cases, 3)
 
 plot_comparison(mobi_fits, mobi_estimates, mobi_predictions, "ECSI (mobi)")
 
+# Construct-level evaluation, one row per outcome (see section 4 for the two
+# targets). First the scale score, which is the same target for all methods:
+# in-sample R^2, out-of-sample R^2, and their gap (the overfit), under DA.
+round(mobi_predictions$constructs_DA$scale_score_r2_in_sample, 3)
+round(mobi_predictions$constructs_DA$scale_score_r2_out_of_sample, 3)
+round(mobi_predictions$constructs_DA$scale_score_r2_overfit, 3)
+
+# p-values of the paired test of each method against PLS Mode A, per outcome
+round(mobi_predictions$constructs_DA$scale_score_p_value_vs_first, 3)
+
+# The same out-of-sample comparison when predicting from Image alone (EA)
+round(mobi_predictions$constructs_EA$scale_score_r2_out_of_sample, 3)
+round(mobi_predictions$constructs_EA$scale_score_p_value_vs_first, 3)
+
+# Then each composite method's own construct score: the in-sample values are
+# the model R^2; does the extra R^2 of some methods survive out of sample?
+round(mobi_predictions$constructs_DA$own_score_r2_in_sample, 3)
+round(mobi_predictions$constructs_DA$own_score_r2_out_of_sample, 3)
+round(mobi_predictions$constructs_DA$own_score_r2_overfit, 3)
+
+plot_outcomes(mobi_predictions, "ECSI (mobi)")
+
 # 6. Corporate reputation model ----
 # The four reputation drivers (QUAL, PERF, CSOR, ATTR) are formative; the
 # published model estimates them with Mode B and the other constructs with
@@ -645,3 +795,25 @@ round(corp_rep_predictions$rmse_all_cases, 3)
 
 plot_comparison(corp_rep_fits, corp_rep_estimates, corp_rep_predictions,
                 "Corporate reputation")
+
+# Construct-level evaluation, one row per outcome (see section 4 for the two
+# targets). First the scale score, which is the same target for all methods:
+# in-sample R^2, out-of-sample R^2, and their gap (the overfit), under DA.
+round(corp_rep_predictions$constructs_DA$scale_score_r2_in_sample, 3)
+round(corp_rep_predictions$constructs_DA$scale_score_r2_out_of_sample, 3)
+round(corp_rep_predictions$constructs_DA$scale_score_r2_overfit, 3)
+
+# p-values of the paired test of each method against the published PLS model, per outcome
+round(corp_rep_predictions$constructs_DA$scale_score_p_value_vs_first, 3)
+
+# The same out-of-sample comparison when predicting from the four drivers alone (EA)
+round(corp_rep_predictions$constructs_EA$scale_score_r2_out_of_sample, 3)
+round(corp_rep_predictions$constructs_EA$scale_score_p_value_vs_first, 3)
+
+# Then each composite method's own construct score: the in-sample values are
+# the model R^2; does the extra R^2 of some methods survive out of sample?
+round(corp_rep_predictions$constructs_DA$own_score_r2_in_sample, 3)
+round(corp_rep_predictions$constructs_DA$own_score_r2_out_of_sample, 3)
+round(corp_rep_predictions$constructs_DA$own_score_r2_overfit, 3)
+
+plot_outcomes(corp_rep_predictions, "Corporate reputation")
