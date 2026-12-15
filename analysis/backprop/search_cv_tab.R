@@ -2,6 +2,7 @@
 # Args: [names ...]
 options(width = 220); args <- commandArgs(TRUE); nms <- if (length(args)) args else c("ecsi", "corp")
 rungs <- c(pls = "PLS-SEM (Mode A), theory structure", theory = "composite network, theory structure, free weights", search = "theory + additions of the calibrated search (redone in every fold)",
+           chosen = "theory + the additions chosen on all cases, kept fixed (optimistic: the test cases helped to choose them)",
            all_paths = "every upstream construct -> every outcome", all_paths_pw = "all paths + predictive weights for every block",
            items_ridge = "no constructs: ridge on all upstream indicators", items_forest = "no constructs, no linearity: random forest on upstream indicators")
 for (nm in nms) { f <- sprintf("results/search_cv_%s.rds", nm); if (!file.exists(f)) next
@@ -11,7 +12,7 @@ for (nm in nms) { f <- sprintf("results/search_cv_%s.rds", nm); if (!file.exists
   pool <- function(k) do.call(rbind, lapply(cv, `[[`, k)); Y <- y[case, , drop = FALSE]; E0 <- (Y - pool("naive"))^2
   r2 <- function(k, idx = TRUE) { E <- (Y - pool(k))^2; 1 - colSums(E[idx, , drop = FALSE]) / colSums(E0[idx, , drop = FALSE]) }
   r2_in <- function(k) 1 - colSums((y - r$ins[[k]])^2) / colSums((y - rep(colMeans(y), each = n))^2)
-  keys <- names(rungs); out <- t(vapply(keys, r2, numeric(length(outs)))); inn <- t(vapply(keys, r2_in, numeric(length(outs)))); colnames(out) <- colnames(inn) <- outs
+  keys <- intersect(names(rungs), names(cv[[1]])); out <- t(vapply(keys, r2, numeric(length(outs)))); inn <- t(vapply(keys, r2_in, numeric(length(outs)))); colnames(out) <- colnames(inn) <- outs
   sdr <- t(vapply(keys, function(k) apply(vapply(seq_len(reps), function(i) r2(k, rep_of == i), numeric(length(outs))), 1, sd), numeric(length(outs))))
   cat("\n1. OUT-OF-SAMPLE R2 of each outcome's scale score (every rung predicts the outcome from observed upstream data)\n")
   print(round(cbind(out, MEAN = rowMeans(out)), 3))

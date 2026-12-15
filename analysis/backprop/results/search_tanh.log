@@ -1,0 +1,35 @@
+1. REAL DATA: gain of every tanh candidate of the final model, by starting point
+
+   ecsi: the model that the search ended with (Image -> Quality)
+ candidate                                                           informed_1 informed_2 best_of_30_random random_starts_at_the_best informed_reach_the_best
+ tanh construct {Image} -> Expectation                                9.28       9.28       9.28             14 of 30                  yes                    
+ tanh construct {Expectation, Image} -> Quality                       1.83       8.80       9.71             20 of 30                  NO                     
+ tanh construct {Expectation, Quality} -> Value                       2.56       3.09       9.03             1 of 30                   NO                     
+ tanh construct {Image, Expectation, Quality, Value} -> Satisfaction 12.49      13.65      13.65             8 of 30                   yes                    
+ tanh construct {Satisfaction} -> Complaints                          3.11       3.11       3.11             12 of 30                  yes                    
+ tanh construct {Image, Satisfaction, Complaints} -> Loyalty         26.23      26.37      28.69             1 of 30                   NO                     
+
+   corp: the model that the search ended with (QUAL -> CUSA + second dimension of QUAL -> {COMP, LIKE, CUSA})
+ candidate                                                 informed_1 informed_2 best_of_30_random random_starts_at_the_best informed_reach_the_best
+ tanh construct {QUAL.1, PERF, CSOR, ATTR, QUAL.2} -> COMP 13.58      30.57      30.56             5 of 30                   yes                    
+ tanh construct {QUAL.1, PERF, CSOR, ATTR, QUAL.2} -> LIKE 19.71      12.20      24.24             6 of 30                   NO                     
+ tanh construct {COMP, LIKE, QUAL.1, QUAL.2} -> CUSA        9.53       6.64      17.05             4 of 30                   NO                     
+ tanh construct {COMP, LIKE, CUSA} -> CUSL                 12.70      12.70      12.70             8 of 30                   yes                    
+
+   corp_rev: the model that the search ended with (second dimension of QUAL -> {COMP, LIKE, CUSA})
+ candidate                                                 informed_1 informed_2 best_of_30_random random_starts_at_the_best informed_reach_the_best
+ tanh construct {QUAL.1, PERF, CSOR, ATTR, QUAL.2} -> COMP 13.61      21.67      30.54             8 of 30                   NO                     
+ tanh construct {QUAL.1, PERF, CSOR, ATTR, QUAL.2} -> LIKE 19.71      12.19      24.24             3 of 30                   NO                     
+ tanh construct {QUAL.1, COMP, LIKE, QUAL.2} -> CUSA        9.54       8.23      17.05             5 of 30                   NO                     
+ tanh construct {COMP, LIKE, CUSA} -> CUSL                 12.70      12.70      12.70             5 of 30                   yes                    
+
+   'at the best' = within 0.1 of the largest gain found from any start.
+   corp and corp_rev end with the same model (same criterion), reached by two routes; their informed starts differ because the two
+  weighted sums of the QUAL block are identified only up to a rotation.
+
+
+2. SIMULATED DATA with a planted saturating effect, C5 = 0.67 tanh(2.5 C3) + error, n = 250: gain of 'tanh construct {C3} -> C5'
+   mean gain over 30 data sets: two_informed_starts = 9.93 | with_10_random_starts = 16.47 | start_at_the_truth = 16.47 
+   expected gain in the population at n = 250: 19.9 
+   data sets in which the two informed starts end more than 1 below the best: 17 of 30
+   data sets in which the 10 random starts end more than 0.1 below the start at the truth: 0 of 30

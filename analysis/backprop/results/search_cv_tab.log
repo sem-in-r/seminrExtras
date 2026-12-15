@@ -1,0 +1,216 @@
+
+
+==========================================================================================
+ECSI: n = 250, 10-fold cross-validation x 3 (0 failed splits), 43.5 minutes
+
+1. OUT-OF-SAMPLE R2 of each outcome's scale score (every rung predicts the outcome from observed upstream data)
+             Expectation Quality Value Satisfaction Complaints Loyalty  MEAN
+pls                0.235   0.282 0.306        0.662      0.272   0.319 0.346
+theory             0.235   0.280 0.307        0.664      0.278   0.322 0.348
+search             0.214   0.574 0.309        0.663      0.270   0.322 0.392
+chosen             0.236   0.574 0.308        0.663      0.278   0.322 0.397
+all_paths          0.236   0.574 0.299        0.663      0.283   0.325 0.397
+all_paths_pw       0.222   0.570 0.313        0.676      0.293   0.303 0.396
+items_ridge        0.211   0.568 0.316        0.676      0.284   0.329 0.397
+items_forest       0.290   0.527 0.276        0.656      0.243   0.333 0.388
+   largest standard deviation of an entry across the 3 repetitions of the cross-validation: 0.0257 
+
+   IN-SAMPLE R2 (fitted and scored on all cases)
+             Expectation Quality Value Satisfaction Complaints Loyalty  MEAN
+pls                0.252   0.302 0.331        0.676      0.279   0.339 0.363
+theory             0.253   0.301 0.332        0.678      0.286   0.342 0.365
+search             0.253   0.590 0.333        0.677      0.286   0.341 0.413
+chosen             0.253   0.590 0.333        0.677      0.286   0.341 0.413
+all_paths          0.252   0.589 0.341        0.677      0.326   0.375 0.427
+all_paths_pw       0.255   0.605 0.361        0.701      0.348   0.370 0.440
+items_ridge        0.250   0.603 0.373        0.721      0.358   0.401 0.451
+items_forest       0.760   0.873 0.827        0.929      0.842   0.857 0.848
+
+   OVERFIT = in-sample minus out-of-sample R2
+             Expectation Quality Value Satisfaction Complaints Loyalty  MEAN
+pls                0.017   0.020 0.024        0.014      0.007   0.019 0.017
+theory             0.018   0.020 0.024        0.014      0.008   0.020 0.017
+search             0.040   0.016 0.024        0.014      0.016   0.020 0.022
+chosen             0.017   0.016 0.025        0.014      0.008   0.020 0.016
+all_paths          0.016   0.015 0.043        0.013      0.043   0.050 0.030
+all_paths_pw       0.033   0.035 0.048        0.026      0.055   0.068 0.044
+items_ridge        0.039   0.034 0.057        0.045      0.074   0.072 0.054
+items_forest       0.470   0.345 0.551        0.273      0.599   0.524 0.461
+
+2. Is a rung's out-of-sample error different from the theory rung's? Approximate p-values (paired over cases)
+             Expectation Quality Value Satisfaction Complaints Loyalty
+pls                0.998   0.571 0.417        0.034      0.058   0.190
+search             0.283   0.000 0.249        0.401      0.197   0.516
+chosen             0.519   0.000 0.323        0.491      0.036   0.625
+all_paths          0.610   0.000 0.534        0.517      0.845   0.916
+all_paths_pw       0.152   0.000 0.762        0.359      0.527   0.508
+items_ridge        0.141   0.000 0.782        0.360      0.835   0.802
+items_forest       0.246   0.000 0.341        0.654      0.205   0.699
+   difference in out-of-sample R2 from the theory rung (positive = predicts better than the theory structure)
+             Expectation Quality  Value Satisfaction Complaints Loyalty
+pls                0.000   0.001 -0.001       -0.002     -0.006  -0.003
+theory             0.000   0.000  0.000        0.000      0.000   0.000
+search            -0.021   0.294  0.001       -0.001     -0.008   0.000
+chosen             0.001   0.294  0.001       -0.001      0.000   0.000
+all_paths          0.001   0.294 -0.009       -0.001      0.005   0.003
+all_paths_pw      -0.013   0.290  0.006        0.012      0.015  -0.019
+items_ridge       -0.024   0.288  0.009        0.012      0.006   0.007
+items_forest       0.055   0.247 -0.032       -0.008     -0.035   0.011
+
+3. What the calibrated search added inside the 30 training folds
+    30 of 30 folds (100.0%)  [path] Image -> Quality
+     4 of 30 folds ( 13.3%)  [path] Quality -> Complaints
+     2 of 30 folds (  6.7%)  [product] Image*Image -> Expectation
+   number of additions per fold: 1 additions: 24 folds | 2 additions: 6 folds 
+   listed as 'suggestive only' (not added) inside the training folds:
+     9 of 30 folds ( 30.0%)  [path] Quality -> Complaints
+     4 of 30 folds ( 13.3%)  [product] Image*Satisfaction -> Loyalty
+     1 of 30 folds (  3.3%)  [product] Image*Image -> Expectation
+     1 of 30 folds (  3.3%)  [tanh] tanh construct {Image, Satisfaction, Complaints} -> Loyalty
+   on all cases the search added: [path] Image -> Quality | suggestive only: [path] Quality -> Complaints 
+
+4. FORCED PATH: keep adding the best remaining empty construct (robust gain minus BIC penalty), supported or not
+ step                      added_on_all_cases  k gain gain_minus_bic  R2_in R2_out same_first_s_in_folds change_in change_out
+    0                          (theory model) NA   NA             NA 0.3651 0.3478                    NA        NA         NA
+    1                 [path] Image -> Quality  1 46.2           40.7 0.4134 0.3970                   100    0.0483     0.0492
+    2            [path] Quality -> Complaints  1  7.8            2.3 0.4182 0.3922                    63    0.0048    -0.0048
+    3 [product] Image*Satisfaction -> Loyalty  1  6.8            1.2 0.4186 0.3901                    63    0.0004    -0.0021
+    4        [product] Image*Image -> Loyalty  1  5.7            0.1 0.4201 0.3875                    60    0.0015    -0.0026
+    5    [product] Image*Image -> Expectation  1  3.7           -1.8 0.4231 0.3861                    50    0.0030    -0.0014
+    6                 [path] Value -> Loyalty  1  2.0           -3.6 0.4267 0.3828                    17    0.0036    -0.0033
+   gain = robust gain (gain divided by its heteroskedasticity factor) | R2_in, R2_out = mean over the outcomes of the in-sample and out-of-sample scale-score R2 |
+   same_first_s_in_folds = % of training folds whose first s forced additions are the same set as on all cases
+   out-of-sample R2 per outcome along the forced path
+         Expectation Quality Value Satisfaction Complaints Loyalty
+theory         0.235   0.280 0.307        0.664      0.278   0.322
+forced_1       0.236   0.574 0.308        0.663      0.278   0.322
+forced_2       0.213   0.574 0.309        0.663      0.281   0.312
+forced_3       0.205   0.574 0.309        0.663      0.283   0.307
+forced_4       0.205   0.573 0.309        0.661      0.281   0.296
+forced_5       0.210   0.572 0.306        0.656      0.281   0.291
+forced_6       0.213   0.570 0.301        0.649      0.280   0.284
+
+5. STRUCTURE VERSUS DATA: how much of what the upstream data can predict does each structure deliver? (out-of-sample R2)
+                                                 Expectation Quality  Value Satisfaction Complaints Loyalty   MEAN
+theory structure                                       0.235   0.280  0.307        0.664      0.278   0.322  0.348
+theory + search                                        0.214   0.574  0.309        0.663      0.270   0.322  0.392
+all paths between constructs                           0.236   0.574  0.299        0.663      0.283   0.325  0.397
+best model without constructs (ridge or forest)        0.290   0.568  0.316        0.676      0.284   0.333  0.411
+theory as % of the best model without constructs      81.093  49.314 97.302       98.271     98.033  96.750 84.613
+theory + search as % of it                            73.786 100.994 97.674       98.156     95.091  96.622 95.326
+
+6. THE PRICE OF EACH RESTRICTION: out-of-sample R2 gained by removing it (negative = the restriction helps prediction)
+                                                                                                  Expectation Quality  Value Satisfaction Complaints Loyalty   MEAN
+paths: only the theory's paths -> every upstream construct predicts every outcome                       0.001   0.294 -0.009       -0.001      0.005   0.003  0.049
+weights: must represent their block -> free predictive weights (still one weighted sum per block)      -0.014  -0.004  0.014        0.013      0.010  -0.022  0.000
+constructs: one weighted sum per block -> every upstream indicator on its own (ridge)                  -0.025  -0.005  0.017        0.012      0.001   0.005  0.001
+linearity: ridge -> random forest on the same indicators                                                0.079  -0.041 -0.040       -0.019     -0.040   0.003 -0.010
+
+
+==========================================================================================
+CORP: n = 344, 10-fold cross-validation x 3 (0 failed splits), 59.1 minutes
+
+1. OUT-OF-SAMPLE R2 of each outcome's scale score (every rung predicts the outcome from observed upstream data)
+              COMP  LIKE  CUSA  CUSL  MEAN
+pls          0.582 0.536 0.282 0.551 0.488
+theory       0.582 0.537 0.282 0.550 0.488
+search       0.590 0.535 0.286 0.549 0.490
+chosen       0.598 0.525 0.326 0.550 0.500
+all_paths    0.580 0.537 0.303 0.548 0.492
+all_paths_pw 0.564 0.494 0.278 0.537 0.468
+items_ridge  0.600 0.526 0.310 0.511 0.487
+items_forest 0.627 0.533 0.289 0.495 0.486
+   largest standard deviation of an entry across the 3 repetitions of the cross-validation: 0.0162 
+
+   IN-SAMPLE R2 (fitted and scored on all cases)
+              COMP  LIKE  CUSA  CUSL  MEAN
+pls          0.601 0.552 0.292 0.561 0.501
+theory       0.601 0.552 0.293 0.561 0.502
+search       0.635 0.556 0.377 0.561 0.532
+chosen       0.635 0.556 0.377 0.561 0.532
+all_paths    0.599 0.552 0.334 0.573 0.515
+all_paths_pw 0.618 0.553 0.347 0.579 0.524
+items_ridge  0.641 0.554 0.380 0.582 0.539
+items_forest 0.922 0.905 0.854 0.898 0.895
+
+   OVERFIT = in-sample minus out-of-sample R2
+              COMP  LIKE  CUSA  CUSL  MEAN
+pls          0.020 0.015 0.010 0.010 0.014
+theory       0.019 0.015 0.011 0.011 0.014
+search       0.045 0.021 0.090 0.012 0.042
+chosen       0.037 0.031 0.051 0.011 0.032
+all_paths    0.019 0.015 0.031 0.025 0.023
+all_paths_pw 0.054 0.058 0.069 0.042 0.056
+items_ridge  0.042 0.028 0.070 0.071 0.053
+items_forest 0.295 0.372 0.565 0.403 0.409
+
+2. Is a rung's out-of-sample error different from the theory rung's? Approximate p-values (paired over cases)
+              COMP  LIKE  CUSA  CUSL
+pls          0.875 0.709 0.785 0.449
+search       0.198 0.376 0.809 0.386
+chosen       0.245 0.070 0.139 0.818
+all_paths    0.027 0.905 0.327 0.854
+all_paths_pw 0.093 0.000 0.882 0.242
+items_ridge  0.085 0.142 0.250 0.027
+items_forest 0.005 0.740 0.794 0.019
+   difference in out-of-sample R2 from the theory rung (positive = predicts better than the theory structure)
+               COMP   LIKE   CUSA   CUSL
+pls           0.000 -0.001  0.000  0.001
+theory        0.000  0.000  0.000  0.000
+search        0.009 -0.002  0.004 -0.001
+chosen        0.016 -0.012  0.044  0.000
+all_paths    -0.002  0.000  0.021 -0.002
+all_paths_pw -0.017 -0.043 -0.004 -0.013
+items_ridge   0.018 -0.011  0.028 -0.039
+items_forest  0.046 -0.004  0.007 -0.055
+
+3. What the calibrated search added inside the 30 training folds
+    18 of 30 folds ( 60.0%)  [path] QUAL -> CUSA
+    14 of 30 folds ( 46.7%)  [second dimension] second dimension of QUAL -> {COMP, LIKE, CUSA}
+     2 of 30 folds (  6.7%)  [product] LIKE*CUSA -> CUSL
+     1 of 30 folds (  3.3%)  [undirected] COMP <-> LIKE
+   number of additions per fold: 0 additions: 11 folds | 1 additions: 4 folds | 2 additions: 14 folds | 3 additions: 1 folds 
+   listed as 'suggestive only' (not added) inside the training folds:
+    11 of 30 folds ( 36.7%)  [path] QUAL -> CUSA
+     8 of 30 folds ( 26.7%)  [product] LIKE*CUSA -> CUSL
+     3 of 30 folds ( 10.0%)  [second dimension] second dimension of QUAL -> {COMP, LIKE, CUSA}
+     1 of 30 folds (  3.3%)  [product] COMP*LIKE -> CUSL
+     1 of 30 folds (  3.3%)  [tanh] tanh construct {QUAL.1, PERF, CSOR, ATTR, QUAL.2} -> COMP
+   on all cases the search added: [path] QUAL -> CUSA  +  [second dimension] second dimension of QUAL -> {COMP, LIKE, CUSA} | suggestive only: nothing 
+
+4. FORCED PATH: keep adding the best remaining empty construct (robust gain minus BIC penalty), supported or not
+ step          added_on_all_cases  k gain gain_minus_bic  R2_in R2_out same_first_s_in_folds change_in change_out
+    0              (theory model) NA   NA             NA 0.5016 0.4877                    NA        NA         NA
+    1         [path] QUAL -> CUSA  1 11.7            5.9 0.5107 0.4854                    47    0.0091    -0.0023
+    2 [product] LIKE*CUSA -> CUSL  1 11.4            5.5 0.5140 0.4959                    87    0.0033     0.0105
+    3 [product] CSOR*ATTR -> LIKE  1  6.7            0.9 0.5154 0.4963                    70    0.0014     0.0004
+    4 [product] PERF*ATTR -> LIKE  1  4.7           -1.2 0.5172 0.4924                    50    0.0018    -0.0039
+    5         [path] QUAL -> CUSL  1  2.5           -3.4 0.5182 0.4896                    27    0.0010    -0.0028
+    6         [path] CSOR -> CUSL  1  3.7           -2.1 0.5195 0.4864                    27    0.0013    -0.0032
+   gain = robust gain (gain divided by its heteroskedasticity factor) | R2_in, R2_out = mean over the outcomes of the in-sample and out-of-sample scale-score R2 |
+   same_first_s_in_folds = % of training folds whose first s forced additions are the same set as on all cases
+   out-of-sample R2 per outcome along the forced path
+          COMP  LIKE  CUSA  CUSL
+theory   0.582 0.537 0.282 0.550
+forced_1 0.581 0.536 0.277 0.548
+forced_2 0.580 0.536 0.314 0.554
+forced_3 0.580 0.539 0.314 0.553
+forced_4 0.579 0.536 0.306 0.549
+forced_5 0.576 0.537 0.305 0.540
+forced_6 0.568 0.538 0.301 0.539
+
+5. STRUCTURE VERSUS DATA: how much of what the upstream data can predict does each structure deliver? (out-of-sample R2)
+                                                   COMP    LIKE   CUSA    CUSL   MEAN
+theory structure                                  0.582   0.537  0.282   0.550  0.488
+theory + search                                   0.590   0.535  0.286   0.549  0.490
+all paths between constructs                      0.580   0.537  0.303   0.548  0.492
+best model without constructs (ridge or forest)   0.627   0.533  0.310   0.511  0.495
+theory as % of the best model without constructs 92.737 100.823 90.944 107.617 98.470
+theory + search as % of it                       94.093 100.385 92.301 107.380 98.933
+
+6. THE PRICE OF EACH RESTRICTION: out-of-sample R2 gained by removing it (negative = the restriction helps prediction)
+                                                                                                    COMP   LIKE   CUSA   CUSL   MEAN
+paths: only the theory's paths -> every upstream construct predicts every outcome                 -0.002  0.000  0.021 -0.002  0.004
+weights: must represent their block -> free predictive weights (still one weighted sum per block) -0.016 -0.042 -0.025 -0.012 -0.024
+constructs: one weighted sum per block -> every upstream indicator on its own (ridge)              0.020 -0.011  0.007 -0.037 -0.005
+linearity: ridge -> random forest on the same indicators                                           0.027  0.006 -0.021 -0.016 -0.001

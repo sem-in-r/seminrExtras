@@ -35,19 +35,26 @@ for (nm in nms) { L <- load_cv(nm); th <- L$out("theory"); se <- L$out("search")
   dev.off() }
 
 # ---- figure 2: the forced path, one panel per data set ------------------------------------------------------
-if (length(nms)) { png("results/search_forced.png", width = max(8.6, 4.3 * length(nms)), height = 4.2, units = "in", res = 200)
+# Left: 0 to 6 additions forced in (best remaining first, by robust gain minus a BIC penalty, no test).
+# Right, apart from the path: the model of the calibrated search (in sample: the model chosen on all cases;
+# out of sample: the whole search repeated inside every training fold).
+if (length(nms)) { png("results/search_forced.png", width = max(9.4, 4.7 * length(nms)), height = 4.4, units = "in", res = 200)
   par(mfrow = c(1, max(2, length(nms))), family = "sans", bg = "white", fg = ink, col.axis = ink2, col.lab = ink2, las = 1, mgp = c(2.2, 0.6, 0), tcl = 0, oma = c(0, 0, 2.6, 0), cex.lab = 0.9)
   for (nm in nms) { L <- load_cv(nm); steps <- nrow(L$r$ins$forced_tab); fk <- paste0("forced_", seq_len(steps))
     inn <- c(mean(L$inn("theory")), vapply(fk, function(k) mean(L$inn(k)), 0)); out <- c(mean(L$out("theory")), vapply(fk, function(k) mean(L$out(k)), 0)); x <- 0:steps
     full <- if (file.exists(sprintf("results/search_%s.rds", nm))) readRDS(sprintf("results/search_%s.rds", nm)) else NULL
-    rng <- range(inn, out); pad <- 0.12 * diff(rng); yl <- c(floor((rng[1] - pad) * 50) / 50, ceiling((rng[2] + pad) * 50) / 50); yt <- seq(yl[1], yl[2], by = 0.02)
-    par(mar = c(3.6, 3.6, 2.4, 5.4)); plot(NA, xlim = c(-0.2, steps + 0.2), ylim = yl, axes = FALSE, xlab = "Number of empty constructs or paths forced in", ylab = "", yaxs = "i")
-    abline(h = yt, col = grid, lwd = 1); abline(h = yl[1], col = axis_col, lwd = 1); axis(1, at = x, lwd = 0, cex.axis = 0.85); axis(2, at = yt, labels = formatC(yt, format = "f", digits = 2), lwd = 0, cex.axis = 0.85)
-    if (!is.null(full)) { k <- sum(vapply(full$added, function(a) a$type != "undirected", TRUE)); abline(v = k, col = ink2, lwd = 1.5, lty = "64")
-      text(k + 0.08, yl[2] - 0.35 * pad, sprintf("supported by the\ncalibrated search: %d", k), adj = c(0, 1), cex = 0.72, col = ink2) }
-    lines(x, inn, col = blue, lwd = 2); lines(x, out, col = orange, lwd = 2); dot(x, inn, blue, 1); dot(x, out, orange, 1)
-    par(xpd = NA); text(steps + 0.3, inn[steps + 1], "in sample", adj = 0, cex = 0.8, col = ink); text(steps + 0.3, out[steps + 1], "out of sample", adj = 0, cex = 0.8, col = ink); par(xpd = FALSE)
+    s_in <- mean(L$inn("search")); s_out <- mean(L$out("search")); xs <- steps + 1.5
+    rng <- range(inn, out, s_in, s_out); pad <- 0.12 * diff(rng); yl <- c(floor((rng[1] - pad) * 50) / 50, ceiling((rng[2] + pad) * 50) / 50); yt <- seq(yl[1], yl[2], by = 0.02)
+    par(mar = c(4.4, 3.6, 2.4, 1.4)); plot(NA, xlim = c(-0.25, xs + 0.9), ylim = yl, axes = FALSE, xlab = "", ylab = "", yaxs = "i")
+    segments(-0.25, yt, xs + 0.9, yt, col = grid, lwd = 1); segments(-0.25, yl[1], xs + 0.9, yl[1], col = axis_col, lwd = 1); segments(steps + 0.75, yl[1], steps + 0.75, yl[2], col = axis_col, lwd = 1)
+    axis(1, at = x, lwd = 0, cex.axis = 0.85); axis(2, at = yt, labels = formatC(yt, format = "f", digits = 2), lwd = 0, cex.axis = 0.85)
+    k <- if (is.null(full)) NA else length(full$added)
+    axis(1, at = xs, labels = if (is.na(k)) "calibrated\nsearch" else sprintf("calibrated\nsearch: %d", k), lwd = 0, cex.axis = 0.78, padj = 0.55, col.axis = ink)
+    mtext("Number of additions forced in, best remaining first", side = 1, line = 2.3, at = steps / 2, cex = 0.72, col = ink2)
+    lines(x, inn, col = blue, lwd = 2); lines(x, out, col = orange, lwd = 2); dot(x, inn, blue, 1); dot(x, out, orange, 1); dot(xs, s_in, blue, 1); dot(xs, s_out, orange, 1)
+    text(steps - 0.05, inn[steps + 1], "in sample", adj = c(1, -1.0), cex = 0.8, col = ink); text(steps - 0.05, out[steps + 1], "out of sample", adj = c(1, 2.0), cex = 0.8, col = ink)
+    text(xs, s_in, sprintf("%.3f", s_in), adj = c(0.5, -1.0), cex = 0.72, col = ink); text(xs, s_out, sprintf("%.3f", s_out), adj = c(0.5, 2.0), cex = 0.72, col = ink)
     mtext(titles[[nm]], side = 3, line = 0.9, adj = 0, cex = 0.9, font = 2, col = ink); mtext(expression("Mean " * R^2 * " of the outcomes' scale scores"), side = 3, line = 0.0, adj = 0, cex = 0.7, col = ink2) }
-  mtext("What happens when more and more empty constructs are forced into the model", side = 3, outer = TRUE, line = 1.1, adj = 0.02, cex = 1.0, font = 2, col = ink)
+  mtext("Forcing in more and more empty constructs, against stopping where the calibrated search stops", side = 3, outer = TRUE, line = 1.1, adj = 0.02, cex = 1.0, font = 2, col = ink)
   dev.off() }
 cat("figures written for:", paste(nms, collapse = ", "), "\n")

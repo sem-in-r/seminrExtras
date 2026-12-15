@@ -1,0 +1,5 @@
+
+
+==========================================================================================
+ECSI (mobi) | n = 250 | 10-fold cross-validation x 3 | search inside every training fold with 239 generated data sets per test
+computing time: 43.5 minutes on 1 cores

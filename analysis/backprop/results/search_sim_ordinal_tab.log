@@ -1,0 +1,41 @@
+Search simulation: 79 generated data sets per test; stages A, B, C1, C2 
+Decision rule: a stage adds its best candidate if the search-adjusted p <= 0.0125 (= 0.05 / 4), so that the whole search is at 5%.
+
+1. THE THEORY IS EXACTLY TRUE: how often is anything added? (target: at most 5%)
+
+1b. THE THEORY IS TRUE FOR COMMON FACTORS, the composites are measured with error (reliability 0.74; factor_lowrel: mediator 0.46).
+    Here a composite model must show weak direct paths around the mediator, so additions are not purely false:
+
+1c. THE THEORY IS EXACTLY TRUE FOR THE CONTINUOUS RESPONSES, but every indicator is observed on a skewed 10-point scale
+    (the category shares of the ECSI items). Coarse, bounded items bend the relations a little, so the composite model is only approximately true:
+   null_ordinal  n = 250 (160 data sets)
+      anything added (the rule used):   8.1% (SE 2.2) | by stage: A   1.9%, B   1.2%, C1   3.8%, C2   1.2%
+      a rule of 5% per stage instead:   20.6% (SE 3.2) | by stage: A   5.0%, B   3.8%, C1   6.9%, C2   7.5%
+   null_ordinal  n = 500 (80 data sets)
+      anything added (the rule used):   5.0% (SE 2.4) | by stage: A   1.2%, B   0.0%, C1   3.8%, C2   0.0%
+      a rule of 5% per stage instead:   22.5% (SE 4.7) | by stage: A   6.2%, B   1.2%, C1  10.0%, C2   6.2%
+
+2. ONE STRUCTURE IS PLANTED: is it found, in the right place, and is anything else added?
+
+3. What exactly was added (the most frequent outcomes per scenario; '-' = nothing)
+   null_ordinal, n = 250
+       91.9%  -
+        1.2%  [path] C2 -> C5
+        1.2%  [product] C2*C2 -> C3
+        1.2%  [product] C3*C3 -> C4
+        1.2%  [tanh] tanh construct {C3} -> C4
+   null_ordinal, n = 500
+       95.0%  -
+        3.8%  [product] C3*C3 -> C4
+        1.2%  [path] C2 -> C5
+
+4. Number of additions per data set (share of data sets, %)
+                         0   1 2 3 or more
+null_ordinal, n = 250 91.9 8.1 0         0
+null_ordinal, n = 500 95.0 5.0 0         0
+
+5. Per search: mean gain in the sum of R2 over the outcomes | mean number of free-weight re-estimations of the whole network | mean seconds (one core) |
+  per 1000 re-estimations: how many stopped at the iteration limit | generated data sets that could not be fitted (total) | searches that ended with an error (total)
+                  cell gain_sum_R2 re_estimations seconds not_converged_per_1000 failed_data_sets failed_searches
+ null_ordinal, n = 250      0.0027            791     8.8                      0                0               0
+ null_ordinal, n = 500      0.0010            826    17.3                      0                0               0

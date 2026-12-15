@@ -46,7 +46,12 @@ apply_cand <- function(arch, cd) {
 # reproduce it fully: an endogenous construct is generated anew, so a residual whose size depends on that construct
 # loses part of the dependence.
 #   D = the new regressors that the candidate adds to the equation of outcome t (at the null fit)
-het_factor <- function(fit, t, D) { qd <- qr(qr.resid(qr(cbind(1, fit$Z[, fit$arch$pred[[t]], drop = FALSE])), as.matrix(D))); m <- qd$rank; if (m == 0) return(c(f = 1, m = 0))
+# A regressor that the equation already contains is not new and is left out (for example the square of a construct
+# when that square was added before): what is left of it after the equation's predictors is rounding error, and a
+# factor computed from rounding error is arbitrary.
+het_factor <- function(fit, t, D) { D <- as.matrix(D); E <- qr.resid(qr(cbind(1, fit$Z[, fit$arch$pred[[t]], drop = FALSE])), D)
+  E <- E[, sqrt(colSums(E^2)) > 1e-6 * sqrt(colSums(D^2)), drop = FALSE]; if (!ncol(E)) return(c(f = 1, m = 0))
+  qd <- qr(E); m <- qd$rank; if (m == 0) return(c(f = 1, m = 0))
   r <- fit$resid[, t]; c(f = sum(rowSums(qr.Q(qd)[, seq_len(m), drop = FALSE]^2) * r^2) / (m * mean(r^2)), m = m) }
 het_pool <- function(x) if (sum(x["m", ]) > 0) sum(x["f", ] * x["m", ]) / sum(x["m", ]) else 1      # several outcomes: weighted by the number of new directions
 het_cand <- function(cd, fit) { Z <- fit$Z
@@ -56,7 +61,9 @@ het_cand <- function(cd, fit) { Z <- fit$Z
     shared = het_pool(vapply(cd$to, function(t) het_factor(fit, t, Z[, setdiff(cd$src, fit$arch$pred[[t]]), drop = FALSE]), c(f = 0, m = 0))),
     product = het_factor(fit, cd$to, cbind(Z[, cd$main, drop = FALSE], Z[, cd$src[1]] * Z[, cd$src[2]]))[["f"]],
     # a tanh construct: the directions it can take near a linear model are the squares and products of its inputs
-    tanh = { P <- Z[, cd$src, drop = FALSE]; ij <- which(upper.tri(diag(ncol(P)), diag = TRUE), arr.ind = TRUE); het_factor(fit, cd$to, P[, ij[, 1], drop = FALSE] * P[, ij[, 2], drop = FALSE])[["f"]] }) }
+    # (if the equation already contains all of these, the cubes of its inputs)
+    tanh = { P <- Z[, cd$src, drop = FALSE]; ij <- which(upper.tri(diag(ncol(P)), diag = TRUE), arr.ind = TRUE); h <- het_factor(fit, cd$to, P[, ij[, 1], drop = FALSE] * P[, ij[, 2], drop = FALSE])
+      if (h[["m"]] == 0) h <- het_factor(fit, cd$to, P^3); h[["f"]] }) }
 # a second weighted sum of block j: the new directions are the block's indicators, in every outcome that the block feeds
 het_block <- function(fit, j, succ) het_pool(vapply(succ, function(t) het_factor(fit, t, fit$P$X[, fit$P$blk == match(j, fit$P$blocks), drop = FALSE]), c(f = 0, m = 0)))
 

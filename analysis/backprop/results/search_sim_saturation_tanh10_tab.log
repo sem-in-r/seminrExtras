@@ -1,0 +1,28 @@
+Search simulation: 79 generated data sets per test; stages A, B, C1, C2 
+Decision rule: a stage adds its best candidate if the search-adjusted p <= 0.0125 (= 0.05 / 4), so that the whole search is at 5%.
+
+1. THE THEORY IS EXACTLY TRUE: how often is anything added? (target: at most 5%)
+
+1b. THE THEORY IS TRUE FOR COMMON FACTORS, the composites are measured with error (reliability 0.74; factor_lowrel: mediator 0.46).
+    Here a composite model must show weak direct paths around the mediator, so additions are not purely false:
+
+2. ONE STRUCTURE IS PLANTED: is it found, in the right place, and is anything else added?
+    planted   n data_sets  found  SE exactly_right found_or_suggestive nothing_added something_else_only found_plus_extra mean_number_added
+ saturation 250        40  40.0% 7.7         40.0%               65.0%         57.5%                2.5%             0.0%              0.42
+   found = the planted structure was added | exactly_right = it is the only addition (right number, right place) |
+   found_or_suggestive = added, or the best candidate of a test with p <= 5% (the report then lists it as 'suggestive only')
+
+3. What exactly was added (the most frequent outcomes per scenario; '-' = nothing)
+   saturation, n = 250
+       57.5%  -
+       40.0%  [tanh] tanh construct {C3} -> C5
+        2.5%  [undirected] C4 <-> C5
+
+4. Number of additions per data set (share of data sets, %)
+                       0    1 2 3 or more
+saturation, n = 250 57.5 42.5 0         0
+
+5. Per search: mean gain in the sum of R2 over the outcomes | mean number of free-weight re-estimations of the whole network | mean seconds (one core) |
+  per 1000 re-estimations: how many stopped at the iteration limit | generated data sets that could not be fitted (total) | searches that ended with an error (total)
+                cell gain_sum_R2 re_estimations seconds not_converged_per_1000 failed_data_sets failed_searches
+ saturation, n = 250      0.0328           4201    77.9                      0                0               0

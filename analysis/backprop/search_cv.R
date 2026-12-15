@@ -10,6 +10,9 @@
 #   theory        composite network, theory structure, all weights free
 #   search        theory + whatever the calibrated search adds. The WHOLE search is repeated inside every training
 #                 fold, so its out-of-sample R2 is an honest estimate for the procedure, not for one chosen model
+#   chosen        theory + the additions that the search chose on ALL cases (results/search_<name>.rds), kept fixed and
+#                 re-estimated on every training fold. Optimistic, because the test cases helped to choose the structure;
+#                 it shows what exactly these additions are worth out of sample
 #   all_paths     every upstream construct predicts every outcome (no path restrictions; one composite per block)
 #   all_paths_pw  all paths, and every predictor block acts through its own free weighted sum that does not have to
 #                 represent its indicators ("predictive weights")
@@ -62,13 +65,14 @@ greedy_path <- function(fit, data, S, steps, top = 8, after = function(fit) NULL
   path }
 
 # ---- one training / test split ---------------------------------------------------------------------------
-one_split <- function(cs, arch, S, train, test, B, nested = TRUE) { outs <- S$endo; nd <- net_data(train, unlist(arch$items, use.names = FALSE)); res <- list()
+one_split <- function(cs, arch, S, train, test, B, nested = TRUE, full = NULL) { outs <- S$endo; nd <- net_data(train, unlist(arch$items, use.names = FALSE)); res <- list()
   y_tr <- vapply(outs, function(t) rowMeans(as.matrix(train[, arch$items[[t]], drop = FALSE])), numeric(nrow(train)))
   res$naive <- matrix(colMeans(y_tr), nrow(test), length(outs), byrow = TRUE, dimnames = list(NULL, outs))
   pls <- fit_pls(cs$mm, cs$sm)(train); P <- lab_predict(pls, test, "DA"); res$pls <- vapply(outs, function(t) rowMeans(P[, arch$items[[t]], drop = FALSE]), numeric(nrow(test)))
   f0 <- net_fit(arch, nd); res$theory <- scale_pred(f0, test, outs)
   if (nested) { sr <- run_search(arch, nd, B = B, cores = 1, verbose = FALSE); res$search <- scale_pred(sr$final, test, outs)
     res$added <- vapply(sr$added, function(a) paste0("[", a$type, "] ", a$label), ""); res$suggested <- vapply(sr$suggested, function(a) paste0("[", a$type, "] ", a$label), "") }
+  if (!is.null(full)) res$chosen <- scale_pred(net_fit(full$final$arch, nd, full$final$par), test, outs)
   fa <- net_fit(arch_all(arch), nd, f0$par); res$all_paths <- scale_pred(fa, test, outs)
   res$all_paths_pw <- scale_pred(fit_pw(arch, nd, fa), test, outs)
   up <- lapply(setNames(outs, outs), function(t) unlist(arch$items[S$blocks[S$layer < S$layer[t]]], use.names = FALSE))
@@ -84,11 +88,10 @@ for (nm in names(cases)) { cs <- cases[[nm]]; d <- cs$data; n <- nrow(d); arch <
   cat("\n\n==========================================================================================\n", cs$title, " | n = ", n, " | ", FOLDS, "-fold cross-validation x ", REPS, " | search inside every training fold with ", B, " generated data sets per test\n", sep = "")
   y <- vapply(outs, function(t) rowMeans(as.matrix(d[, arch$items[[t]], drop = FALSE])), numeric(n))
   set.seed(123); jobs <- list(); for (r in seq_len(REPS)) { fo <- sample(rep(seq_len(FOLDS), length.out = n)); for (k in seq_len(FOLDS)) jobs[[length(jobs) + 1]] <- which(fo == k) }
-  t0 <- Sys.time()
-  cv <- parallel::mclapply(seq_along(jobs), function(i) { set.seed(1000 + i); tryCatch(one_split(cs, arch, S, d[-jobs[[i]], ], d[jobs[[i]], ], B), error = function(e) conditionMessage(e)) }, mc.cores = CORES, mc.set.seed = FALSE, mc.preschedule = FALSE)
+  t0 <- Sys.time(); full <- if (file.exists(sprintf("results/search_%s.rds", nm))) readRDS(sprintf("results/search_%s.rds", nm)) else NULL
+  cv <- parallel::mclapply(seq_along(jobs), function(i) { set.seed(1000 + i); tryCatch(one_split(cs, arch, S, d[-jobs[[i]], ], d[jobs[[i]], ], B, full = full), error = function(e) conditionMessage(e)) }, mc.cores = CORES, mc.set.seed = FALSE, mc.preschedule = FALSE)
   bad <- vapply(cv, is.character, TRUE); if (any(bad)) { cat("failed splits:", sum(bad), "\n"); print(unique(unlist(cv[bad]))) }
-  set.seed(99); ins <- one_split(cs, arch, S, d, d, B, nested = FALSE)                      # in sample: fitted and scored on all cases
-  full <- if (file.exists(sprintf("results/search_%s.rds", nm))) readRDS(sprintf("results/search_%s.rds", nm)) else NULL
+  set.seed(99); ins <- one_split(cs, arch, S, d, d, B, nested = FALSE, full = full)         # in sample: fitted and scored on all cases
   if (!is.null(full)) ins$search <- scale_pred(full$final, d, outs)
   saveRDS(list(jobs = jobs, cv = cv, ins = ins, y = y, minutes = as.numeric(difftime(Sys.time(), t0, units = "mins"))), sprintf("results/search_cv_%s.rds", nm))
   cat(sprintf("computing time: %.1f minutes on %d cores\n", as.numeric(difftime(Sys.time(), t0, units = "mins")), CORES))
