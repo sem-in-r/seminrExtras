@@ -1,0 +1,46 @@
+
+
+==========================================================================================
+Corporate reputation | n = 344 | 999 generated data sets per test | 1 cores
+theory model: COMP <- {QUAL, PERF, CSOR, ATTR}; LIKE <- {QUAL, PERF, CSOR, ATTR}; CUSA <- {COMP, LIKE}; CUSL <- {COMP, LIKE, CUSA} 
+only stage(s) B 
+  B step 1: best = second dimension of QUAL -> {COMP, LIKE} (gain 14.3, heteroskedasticity factor 1.32), search-adjusted p = 0.642 [200 draws] -> stop
+
+-- stage B, step 1: nothing added (search-adjusted p = 0.642, 200 generated data sets)
+ block      feeds k gain_second_dimension het_factor robust_gain chance_level standardized p_alone
+  QUAL COMP, LIKE 7                 14.28       1.32       10.83         7.31         1.03   0.174
+  CSOR COMP, LIKE 4                  5.34       1.24        4.32         3.64         0.49   0.303
+  PERF COMP, LIKE 4                  6.70       1.48        4.52         4.38         0.28   0.383
+  LIKE CUSA, CUSL 2                  1.80       1.33        1.35         1.87         0.04   0.478
+  ATTR COMP, LIKE 2                  1.65       1.31        1.26         1.87        -0.06   0.552
+  COMP CUSA, CUSL 2                  0.15       1.22        0.13         1.47        -1.43   0.920
+
+The whole network was re-estimated with all weights free 1408 times (28 s of computing in total). 0 of these estimations stopped at the iteration limit instead of converging.
+Columns: gain = n x drop of the criterion in units of the outcomes' residual variance, all weights re-estimated | het_factor = how much heteroskedastic residuals inflate such a gain
+        by chance in this data set (1 = not at all) | robust_gain = gain / het_factor | chance_level = mean robust gain of the same candidate in the generated data sets
+
+Decision rule: every stage is tested at p <= 0.0125, so that the whole search adds anything to a true model in at most 5% of data sets.
+
+What was added (in the order found):
+  nothing: no place for an additional path or construct passed the search-adjusted test
+
+Suggestive only (best candidate of a stage with p <= 0.05 within that stage, but not at the level of the whole search; NOT added):
+  none
+
+R2 of every outcome construct, theory model -> final model (all weights re-estimated):
+        COMP  LIKE  CUSA  CUSL
+theory 0.606 0.568 0.293 0.562
+final  0.606 0.568 0.293 0.562
+change 0.000 0.000 0.000 0.000
+Sum of R2 over outcomes: 2.028 -> 2.028. Share of the final explained variance that the theory's own structure already delivered: 100.0%
+Smallest correlation between a construct's scores in the theory model and in the final model: 1 
+
+Coefficients of the final model (rows = predictors, columns = outcomes):
+      COMP  LIKE  CUSA  CUSL
+QUAL 0.350 0.389            
+PERF 0.379 0.135            
+CSOR 0.025 0.179            
+ATTR 0.111 0.157            
+COMP             0.134 0.003
+LIKE             0.446 0.346
+CUSA                   0.505

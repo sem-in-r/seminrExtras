@@ -1,0 +1,37 @@
+
+===== mobi 
+1. gradient check, all node types (max abs difference): 1.86e-08 
+   gradient check, theory model: 1.78e-09 
+2. loss: gradient descent 13.46759508 | profile BFGS 13.46759508 
+   largest difference in standardized scores: 3.01e-05 | in paths: 9.21e-07 | in R2: 8.04e-07 
+   time: gradient descent 0.32 s ( 396 epochs) | profile BFGS, cold start 0.069 s ( 21 loss calls) | max gradient 2.5e-05 
+3. add Image -> Quality : warm-start loss 13.17300336 | cold-start loss 13.17300336 | warm refit 9.3 ms ( 28 loss calls)
+   R2 of Quality : 0.3089 -> 0.6057 | smallest correlation between a construct's scores before and after: 0.99971 
+4. 300 data sets generated from a network fitted to data in which the theory is true, each refitted:
+   largest |mean estimate - generating value| over paths and R2: 0.018 | mean absolute difference: 0.00678 
+5. second weighted sum in Image : criterion from the informed start 13.4351556 | best of 6 random starts 13.4351556 | worst 13.4351556 
+5. second weighted sum in Expectation : criterion from the informed start 13.4535652 | best of 6 random starts 13.4535652 | worst 13.453615 
+5. second weighted sum in Quality : criterion from the informed start 13.3958835 | best of 6 random starts 13.3958835 | worst 13.3970844 
+5. second weighted sum in Satisfaction : criterion from the informed start 13.4234665 | best of 6 random starts 13.4234665 | worst 13.4234716 
+6. heteroskedasticity factor of the 9 one-parameter candidates between constructs: in the observed data 1.14 to 5.25 
+   400 generated data sets: mean gain per candidate 1.17 to 3.92 | mean factor 1.12 to 3.73 | mean robust gain per candidate 0.96 to 1.19 | over all candidates 1.065 (should be 1)
+
+===== corp 
+1. gradient check, all node types (max abs difference): 2.63e-09 
+   gradient check, theory model: 1.82e-09 
+2. loss: gradient descent 14.01413563 | profile BFGS 14.01413563 
+   largest difference in standardized scores: 3.09e-05 | in paths: 1.98e-06 | in R2: 7.07e-07 
+   time: gradient descent 0.4 s ( 398 epochs) | profile BFGS, cold start 0.006 s ( 21 loss calls) | max gradient 3.7e-05 
+3. add QUAL -> CUSA : warm-start loss 13.97678594 | cold-start loss 13.97678594 | warm refit 7.2 ms ( 26 loss calls)
+   R2 of CUSA : 0.2926 -> 0.3305 | smallest correlation between a construct's scores before and after: 0.99986 
+4. 300 data sets generated from a network fitted to data in which the theory is true, each refitted:
+   largest |mean estimate - generating value| over paths and R2: 0.00701 | mean absolute difference: 0.00394 
+5. second weighted sum in QUAL : criterion from the informed start 13.9708002 | best of 6 random starts 13.9708002 | worst 13.9708023 
+5. second weighted sum in PERF : criterion from the informed start 13.9998516 | best of 6 random starts 13.9998516 | worst 14.0000163 
+5. second weighted sum in CSOR : criterion from the informed start 14.0039782 | best of 6 random starts 14.0039782 | worst 14.0039784 
+5. second weighted sum in ATTR : criterion from the informed start 14.0096966 | best of 6 random starts 14.0096966 | worst 14.0096966 
+5. second weighted sum in COMP : criterion from the informed start 13.9893492 | best of 6 random starts 13.9893492 | worst 13.9895858 
+5. second weighted sum in LIKE : criterion from the informed start 14.007393 | best of 6 random starts 14.007393 | worst 14.007393 
+6. heteroskedasticity factor of the 9 one-parameter candidates between constructs: in the observed data 1.04 to 1.64 
+   400 generated data sets: mean gain per candidate 1.03 to 1.73 | mean factor 1.03 to 1.6 | mean robust gain per candidate 0.97 to 1.13 | over all candidates 1.044 (should be 1)
+exit 0

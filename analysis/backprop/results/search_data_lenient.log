@@ -1,0 +1,255 @@
+
+
+==========================================================================================
+ECSI (mobi), theory model of the seminr demo | n = 250 | 999 generated data sets per test | 1 cores
+theory model: Expectation <- {Image}; Quality <- {Expectation}; Value <- {Expectation, Quality}; Satisfaction <- {Image, Expectation, Quality, Value}; Complaints <- {Satisfaction}; Loyalty <- {Image, Satisfaction, Complaints} 
+LENIENT RULE: every stage is tested at 0.05 on its own; the error rate of the whole search is then well above 5%
+  A step 1: best = Image -> Quality (gain 106.6, heteroskedasticity factor 2.30), search-adjusted p = 0.001 [999 draws] -> ADDED
+  A step 2: best = Quality -> Complaints (gain 11.2, heteroskedasticity factor 1.43), search-adjusted p = 0.035 [999 draws] -> ADDED
+  A step 3: best = Value -> Loyalty (gain 9.0, heteroskedasticity factor 5.23), search-adjusted p = 0.831 [200 draws] -> stop
+  B step 1: best = second dimension of Satisfaction -> {Complaints, Loyalty} (gain 4.5, heteroskedasticity factor 1.29), search-adjusted p = 0.692 [200 draws] -> stop
+  C1 step 1: best = Image*Satisfaction -> Loyalty (gain 7.2, heteroskedasticity factor 1.06), search-adjusted p = 0.127 [408 draws] -> stop
+  C2 step 1: best = tanh construct {Image} -> Expectation (gain 9.3, heteroskedasticity factor 1.50), search-adjusted p = 0.181 [280 draws] -> stop
+
+-- stage A, step 1: added Image -> Quality (search-adjusted p = 0.001, 999 generated data sets)
+                                                                  candidate   type k   gain gain_fixed_scores het_factor robust_gain chance_level corrected_gain minus_penalty p_alone
+                                                           Image -> Quality   path 1 106.56            105.47       2.30       46.24         0.97          47.70         42.18   0.001
+                                                      Quality -> Complaints   path 1  10.97             10.67       1.43        7.67         0.98           7.83          2.31   0.006
+                                                        Image -> Complaints   path 1   7.13              6.83       1.40        5.08         1.03           4.95         -0.57   0.026
+                                                           Value -> Loyalty   path 1   8.76              8.65       5.25        1.67         1.01           1.66         -3.86   0.193
+                                                             Image -> Value   path 1   4.20              3.93       2.52        1.67         1.04           1.61         -3.91   0.237
+                                                         Quality -> Loyalty   path 1   1.60              1.58       1.56        1.03         1.04           0.98         -4.54   0.352
+                                                        Value -> Complaints   path 1   0.42              0.41       1.77        0.24         1.02           0.23         -5.29   0.650
+                                                     Expectation -> Loyalty   path 1   0.23              0.23       1.25        0.19         1.06           0.18         -5.35   0.689
+                                                  Expectation -> Complaints   path 1   0.05              0.05       1.14        0.05         1.05           0.05         -5.48   0.859
+ {Image, Expectation, Quality} -> construct -> {Value, Complaints, Loyalty} shared 5  22.92                NA       1.64       14.01         5.80          12.07        -15.53   0.020
+ {Image, Expectation, Quality, Value} -> construct -> {Complaints, Loyalty} shared 5  22.53                NA       2.07       10.87         6.03           9.02        -18.59   0.078
+
+-- stage A, step 2: added Quality -> Complaints (search-adjusted p = 0.035, 999 generated data sets)
+                                                                  candidate   type k  gain gain_fixed_scores het_factor robust_gain chance_level corrected_gain minus_penalty p_alone
+                                                      Quality -> Complaints   path 1 11.17             10.88       1.43        7.83         1.09           7.21          1.68   0.009
+                                                        Image -> Complaints   path 1  7.27              7.00       1.42        5.14         0.94           5.49         -0.03   0.018
+                                                           Value -> Loyalty   path 1  8.83              8.72       5.25        1.68         1.10           1.53         -3.99   0.234
+                                                             Image -> Value   path 1  3.75              3.55       2.49        1.51         1.14           1.33         -4.20   0.255
+                                                         Quality -> Loyalty   path 1  1.51              1.48       1.58        0.95         1.05           0.90         -4.62   0.356
+                                                        Value -> Complaints   path 1  0.42              0.41       1.77        0.24         1.06           0.22         -5.30   0.649
+                                                     Expectation -> Loyalty   path 1  0.27              0.26       1.25        0.21         1.05           0.20         -5.32   0.664
+                                                  Expectation -> Complaints   path 1  0.05              0.05       1.14        0.04         1.11           0.04         -5.49   0.861
+ {Image, Expectation, Quality} -> construct -> {Value, Complaints, Loyalty} shared 5 22.57                NA       1.64       13.79         6.00          11.49        -16.11   0.032
+ {Image, Expectation, Quality, Value} -> construct -> {Complaints, Loyalty} shared 5 22.70                NA       2.08       10.92         6.21           8.80        -18.81   0.084
+
+-- stage A, step 3: nothing added (search-adjusted p = 0.831, 200 generated data sets)
+                                                                  candidate   type k  gain gain_fixed_scores het_factor robust_gain chance_level corrected_gain minus_penalty p_alone
+                                                           Value -> Loyalty   path 1  9.03              8.91       5.23        1.73         1.16           1.49         -4.03   0.234
+                                                  Expectation -> Complaints   path 1  1.64              1.62       1.17        1.41         1.00           1.40         -4.12   0.224
+                                                             Image -> Value   path 1  3.70              3.51       2.49        1.49         1.11           1.34         -4.18   0.244
+                                                        Image -> Complaints   path 1  1.81              1.73       1.89        0.96         0.94           1.01         -4.51   0.318
+                                                         Quality -> Loyalty   path 1  1.52              1.50       1.57        0.97         1.14           0.85         -4.67   0.398
+                                                     Expectation -> Loyalty   path 1  0.25              0.25       1.24        0.20         0.95           0.21         -5.31   0.652
+                                                        Value -> Complaints   path 1  0.00              0.00       1.89        0.00         1.03           0.00         -5.52   1.000
+ {Image, Expectation, Quality, Value} -> construct -> {Complaints, Loyalty} shared 5 13.61                NA       2.21        6.15         5.74           5.36        -22.25   0.408
+
+-- stage B, step 1: nothing added (search-adjusted p = 0.692, 200 generated data sets)
+        block                                       feeds k gain_second_dimension het_factor robust_gain chance_level standardized p_alone
+ Satisfaction                         Complaints, Loyalty 2                  4.54       1.29        3.52         2.53         0.69   0.264
+      Quality             Value, Satisfaction, Complaints 7                 16.89       1.47       11.52        11.23         0.20   0.403
+  Expectation                Quality, Value, Satisfaction 3                  3.89       1.28        3.04         3.56         0.05   0.453
+        Image Expectation, Quality, Satisfaction, Loyalty 6                 14.56       1.70        8.58         8.94         0.04   0.448
+
+-- stage C1, step 1: nothing added (search-adjusted p = 0.127, 408 generated data sets)
+                               candidate k  gain het_factor robust_gain chance_level corrected_gain minus_penalty
+           Image*Satisfaction -> Loyalty 1  7.20       1.06        6.76         0.99           6.84          6.84
+      Satisfaction*Complaints -> Loyalty 1 10.53       1.97        5.34         1.15           4.62          4.62
+    Satisfaction*Satisfaction -> Loyalty 1  9.26       1.87        4.94         1.09           4.54          4.54
+              Image*Image -> Expectation 1  5.37       1.50        3.57         1.17           3.04          3.04
+            Expectation*Image -> Quality 1  2.04       1.14        1.79         1.16           1.54          1.54
+       Expectation*Value -> Satisfaction 1  1.30       0.89        1.47         0.99           1.48          1.48
+ Expectation*Expectation -> Satisfaction 1  1.37       0.95        1.43         1.03           1.39          1.39
+           Quality*Value -> Satisfaction 1  1.20       1.06        1.13         1.02           1.11          1.11
+      Expectation*Expectation -> Quality 1    NA       1.05          NA         1.13             NA            NA
+                  Image*Image -> Quality 1    NA       1.51          NA         0.97             NA            NA
+        Expectation*Expectation -> Value 1    NA       1.10          NA         1.14             NA            NA
+            Expectation*Quality -> Value 1    NA       1.19          NA         1.22             NA            NA
+
+-- stage C2, step 1: nothing added (search-adjusted p = 0.181, 280 generated data sets)
+                                                           candidate k  gain het_factor robust_gain chance_level standardized p_alone
+                               tanh construct {Image} -> Expectation 3  9.27       1.50        6.17         2.48         1.75   0.036
+         tanh construct {Image, Satisfaction, Complaints} -> Loyalty 5 26.50       1.57       16.91         9.22         1.49   0.082
+                tanh construct {Satisfaction, Quality} -> Complaints 4 10.66       1.13        9.42         5.06         1.46   0.071
+ tanh construct {Image, Expectation, Quality, Value} -> Satisfaction 6 13.78       1.30       10.64         9.68         0.37   0.363
+                      tanh construct {Expectation, Image} -> Quality 4  8.64       1.61        5.38         5.65         0.07   0.459
+                      tanh construct {Expectation, Quality} -> Value 4  3.07       1.81        1.69         5.89        -2.25   0.975
+
+The whole network was re-estimated with all weights free 33144 times (329 s of computing in total). 0 of these estimations stopped at the iteration limit instead of converging.
+Columns: gain = n x drop of the criterion in units of the outcomes' residual variance, all weights re-estimated | het_factor = how much heteroskedastic residuals inflate such a gain
+        by chance in this data set (1 = not at all) | robust_gain = gain / het_factor | chance_level = mean robust gain of the same candidate in the generated data sets
+
+Decision rule: every stage is tested at p <= 0.0500, so that the whole search adds anything to a true model in at most 5% of data sets.
+
+What was added (in the order found):
+  1. [path] Image -> Quality | gain 106.6 (robust 46.2), search-adjusted p = 0.001 | R2 change: Expectation +0.001, Quality +0.297, Value +0.001, Satisfaction -0.001 | smallest correlation of a construct's scores before/after = 0.9997
+  2. [path] Quality -> Complaints | gain 11.2 (robust 7.8), search-adjusted p = 0.035 | R2 change: Satisfaction -0.001, Complaints +0.030, Loyalty -0.001 | smallest correlation of a construct's scores before/after = 0.9999
+
+Suggestive only (best candidate of a stage with p <= 0.05 within that stage, but not at the level of the whole search; NOT added):
+  none
+
+R2 of every outcome construct, theory model -> final model (all weights re-estimated):
+       Expectation Quality Value Satisfaction Complaints Loyalty
+theory       0.257   0.309 0.348        0.684      0.286   0.461
+final        0.258   0.606 0.350        0.683      0.316   0.459
+change       0.001   0.297 0.002       -0.001      0.030  -0.001
+Sum of R2 over outcomes: 2.345 -> 2.672. Share of the final explained variance that the theory's own structure already delivered: 87.8%
+Smallest correlation between a construct's scores in the theory model and in the final model: 0.9997 
+
+Coefficients of the final model (rows = predictors, columns = outcomes):
+             Expectation Quality Value Satisfaction Complaints Loyalty
+Image              0.508   0.634              0.179              0.190
+Expectation                0.233 0.042        0.062                   
+Quality                          0.567        0.509      0.299        
+Value                                         0.199                   
+Satisfaction                                             0.294   0.494
+Complaints                                                       0.064
+
+Could a path be produced by a poorly measured mediator? Under full mediation the path vanishes if the mediator's reliability is as low as
+the 'vanishing reliability' below. Compare it with the mediator's reliability (far below it: measurement error cannot explain the path):
+  Image -> Quality [added]: coefficient 0.627 at the theory model's scores
+     via Expectation: vanishing reliability 0.377 | reliability of Expectation: alpha 0.452, rhoA 0.462
+     coefficient that remains when the mediator is corrected for unreliability at rhoA: 0.309
+  Quality -> Complaints [added]: coefficient 0.289 at the theory model's scores
+     via Satisfaction: vanishing reliability 0.801 | reliability of Satisfaction: alpha 0.779, rhoA 0.789
+     coefficient that remains when the mediator is corrected for unreliability at rhoA: -0.041
+
+
+==========================================================================================
+Corporate reputation | n = 344 | 999 generated data sets per test | 1 cores
+theory model: COMP <- {QUAL, PERF, CSOR, ATTR}; LIKE <- {QUAL, PERF, CSOR, ATTR}; CUSA <- {COMP, LIKE}; CUSL <- {COMP, LIKE, CUSA} 
+LENIENT RULE: every stage is tested at 0.05 on its own; the error rate of the whole search is then well above 5%
+  A step 1: best = QUAL -> CUSA (gain 18.2, heteroskedasticity factor 1.55), search-adjusted p = 0.004 [999 draws] -> ADDED
+  A step 2: best = COMP <-> LIKE (gain 8.7, heteroskedasticity factor 1.64), search-adjusted p = 0.140 [392 draws] -> stop
+  B step 1: best = second dimension of QUAL -> {COMP, LIKE, CUSA} (gain 47.0, heteroskedasticity factor 1.28), search-adjusted p = 0.001 [999 draws] -> ADDED
+  B step 2: best = second dimension of CSOR -> {COMP, LIKE} (gain 6.2, heteroskedasticity factor 1.25), search-adjusted p = 0.756 [200 draws] -> stop
+  C1 step 1: best = LIKE*CUSA -> CUSL (gain 10.5, heteroskedasticity factor 0.92), search-adjusted p = 0.240 [216 draws] -> stop
+  C2 step 1: best = tanh construct {QUAL.1, PERF, CSOR, ATTR, QUAL.2} -> COMP (gain 30.6, heteroskedasticity factor 1.32), search-adjusted p = 0.163 [312 draws] -> stop
+
+-- stage A, step 1: added QUAL -> CUSA (search-adjusted p = 0.004, 999 generated data sets)
+                                             candidate       type k  gain gain_fixed_scores het_factor robust_gain chance_level corrected_gain minus_penalty p_alone
+                                          QUAL -> CUSA       path 1 18.16             17.46       1.55       11.74         1.01          11.58          5.74   0.001
+                                         COMP <-> LIKE undirected 1  8.62                NA       1.64        5.25         0.97           5.42         -0.42   0.019
+                                          ATTR -> CUSA       path 1  5.23              5.18       1.16        4.51         1.06           4.26         -1.58   0.044
+                                          QUAL -> CUSL       path 1  3.68              3.64       1.33        2.76         0.98           2.82         -3.02   0.092
+                                          CSOR -> CUSA       path 1  2.65              2.60       1.04        2.55         1.01           2.51         -3.33   0.121
+                                          PERF -> CUSL       path 1  2.90              2.88       1.17        2.47         1.02           2.43         -3.41   0.117
+                                          CSOR -> CUSL       path 1  1.58              1.56       1.06        1.50         1.01           1.48         -4.36   0.233
+                                          PERF -> CUSA       path 1  1.67              1.66       1.28        1.31         1.03           1.27         -4.57   0.262
+                                          ATTR -> CUSL       path 1  0.28              0.28       1.11        0.25         0.98           0.26         -5.58   0.610
+ {QUAL, PERF, CSOR, ATTR} -> construct -> {CUSA, CUSL}     shared 5 27.38                NA       1.23       22.18         6.60          16.82        -12.39   0.002
+
+-- stage A, step 2: nothing added (search-adjusted p = 0.140, 392 generated data sets)
+                                             candidate       type k gain gain_fixed_scores het_factor robust_gain chance_level corrected_gain minus_penalty p_alone
+                                         COMP <-> LIKE undirected 1 8.69                NA       1.64        5.29         1.01           5.23         -0.61   0.023
+                                          QUAL -> CUSL       path 1 3.78              3.74       1.34        2.82         1.10           2.57         -3.27   0.117
+                                          PERF -> CUSL       path 1 2.94              2.92       1.17        2.51         1.00           2.51         -3.33   0.127
+                                          CSOR -> CUSL       path 1 1.57              1.55       1.06        1.49         1.02           1.45         -4.39   0.226
+                                          ATTR -> CUSA       path 1 1.21              1.20       1.02        1.19         0.96           1.25         -4.59   0.275
+                                          ATTR -> CUSL       path 1 0.29              0.29       1.11        0.26         1.10           0.24         -5.60   0.659
+                                          PERF -> CUSA       path 1 0.14              0.14       1.09        0.12         1.03           0.12         -5.72   0.690
+ {QUAL, PERF, CSOR, ATTR} -> construct -> {CUSA, CUSL}     shared 5 7.83                NA       1.15        6.79         5.96           5.70        -23.51   0.354
+
+-- stage B, step 1: added second dimension of QUAL -> {COMP, LIKE, CUSA} (search-adjusted p = 0.001, 999 generated data sets)
+ block            feeds k gain_second_dimension het_factor robust_gain chance_level standardized p_alone
+  QUAL COMP, LIKE, CUSA 8                 46.98       1.28       36.77        11.08         3.78   0.001
+  CSOR       COMP, LIKE 4                  5.69       1.23        4.62         3.62         0.60   0.281
+  ATTR       COMP, LIKE 2                  2.18       1.27        1.72         1.99         0.17   0.434
+  PERF       COMP, LIKE 4                  5.64       1.50        3.76         4.76        -0.11   0.551
+  LIKE       CUSA, CUSL 2                  1.27       1.30        0.97         2.05        -0.38   0.624
+  COMP       CUSA, CUSL 2                  0.02       1.17        0.02         1.33        -2.02   0.986
+
+-- stage B, step 2: nothing added (search-adjusted p = 0.756, 200 generated data sets)
+ block      feeds k gain_second_dimension het_factor robust_gain chance_level standardized p_alone
+  CSOR COMP, LIKE 4                  6.23       1.25        4.99         3.67         0.68   0.269
+  PERF COMP, LIKE 4                  5.68       1.49        3.80         4.58        -0.07   0.507
+  ATTR COMP, LIKE 2                  0.98       1.32        0.75         1.98        -0.52   0.662
+  LIKE CUSA, CUSL 2                  0.52       1.29        0.40         2.27        -1.06   0.861
+  COMP CUSA, CUSL 2                  0.28       1.24        0.23         1.64        -1.24   0.891
+
+-- stage C1, step 1: nothing added (search-adjusted p = 0.240, 216 generated data sets)
+             candidate k  gain het_factor robust_gain chance_level corrected_gain minus_penalty
+     LIKE*CUSA -> CUSL 1 10.48       0.92       11.38         1.10          10.34         10.34
+   CSOR*QUAL.2 -> COMP 1 10.99       1.01       10.87         1.20           9.04          9.04
+     COMP*LIKE -> CUSL 1  7.14       0.86        8.32         1.11           7.49          7.49
+     COMP*CUSA -> CUSL 1  5.41       0.75        7.26         1.10           6.61          6.61
+   QUAL.1*CSOR -> LIKE 1  3.61       0.55        6.51         1.10           5.93          5.93
+     CSOR*ATTR -> LIKE 1  4.08       0.69        5.94         1.03           5.76          5.76
+     LIKE*LIKE -> CUSL 1  3.24       0.84        3.84         0.99           3.86          3.86
+     CUSA*CUSA -> CUSL 1  3.53       0.79        4.48         1.22           3.69          3.69
+ QUAL.1*QUAL.1 -> COMP 1    NA       0.73          NA         1.14             NA            NA
+   QUAL.1*PERF -> COMP 1    NA       0.66          NA         1.06             NA            NA
+   QUAL.1*CSOR -> COMP 1    NA       0.60          NA         1.10             NA            NA
+   QUAL.1*ATTR -> COMP 1    NA       0.77          NA         1.09             NA            NA
+
+-- stage C2, step 1: nothing added (search-adjusted p = 0.163, 312 generated data sets)
+                                                 candidate k  gain het_factor robust_gain chance_level standardized p_alone
+ tanh construct {QUAL.1, PERF, CSOR, ATTR, QUAL.2} -> COMP 7 30.57       1.32       23.13        14.46         1.64   0.051
+                 tanh construct {COMP, LIKE, CUSA} -> CUSL 5 12.70       1.25       10.17         7.94         0.72   0.227
+ tanh construct {QUAL.1, PERF, CSOR, ATTR, QUAL.2} -> LIKE 7 19.71       1.34       14.69        13.99         0.26   0.428
+       tanh construct {COMP, LIKE, QUAL.1, QUAL.2} -> CUSA 6  9.53       1.38        6.90        13.69        -1.71   0.955
+
+The whole network was re-estimated with all weights free 26117 times (599 s of computing in total). 0 of these estimations stopped at the iteration limit instead of converging.
+Columns: gain = n x drop of the criterion in units of the outcomes' residual variance, all weights re-estimated | het_factor = how much heteroskedastic residuals inflate such a gain
+        by chance in this data set (1 = not at all) | robust_gain = gain / het_factor | chance_level = mean robust gain of the same candidate in the generated data sets
+
+Decision rule: every stage is tested at p <= 0.0500, so that the whole search adds anything to a true model in at most 5% of data sets.
+
+What was added (in the order found):
+  1. [path] QUAL -> CUSA | gain 18.2 (robust 11.7), search-adjusted p = 0.004 | R2 change: COMP -0.003, LIKE -0.001, CUSA +0.038 | smallest correlation of a construct's scores before/after = 0.9999
+  2. [second dimension] second dimension of QUAL -> {COMP, LIKE, CUSA} | gain 47.0 (robust 36.8), search-adjusted p = 0.001 | R2 change: COMP +0.035, LIKE +0.003, CUSA +0.046 | smallest correlation of a construct's scores before/after = 0.9999
+
+Suggestive only (best candidate of a stage with p <= 0.05 within that stage, but not at the level of the whole search; NOT added):
+  none
+
+R2 of every outcome construct, theory model -> final model (all weights re-estimated):
+        COMP  LIKE  CUSA  CUSL
+theory 0.606 0.568 0.293 0.562
+final  0.637 0.570 0.377 0.562
+change 0.032 0.002 0.084 0.000
+Sum of R2 over outcomes: 2.028 -> 2.146. Share of the final explained variance that the theory's own structure already delivered: 94.5%
+Smallest correlation between a construct's scores in the theory model and in the final model: 0.9998 
+
+Coefficients of the final model (rows = predictors, columns = outcomes):
+         COMP   LIKE  CUSA  CUSL
+QUAL.1  0.388  0.388 0.269      
+PERF    0.308  0.131            
+CSOR    0.043  0.189            
+ATTR    0.097  0.156            
+QUAL.2 -0.190 -0.016 0.221      
+COMP                 0.099 0.002
+LIKE                 0.297 0.346
+CUSA                       0.505
+
+Second dimension of QUAL 
+  What was tested: one weighted sum per block is enough (every block free to choose its own) against two for this block.
+  What was added: two weighted sums for this block only; the other blocks keep the single weighted sum of the theory model.
+  The weighted sum of its indicators that each outcome's equation uses (weights scaled so that the sum has variance 1):
+        COMP LIKE  CUSA
+qual_1  0.37 0.11 -0.39
+qual_2 -0.04 0.08  0.25
+qual_3  0.04 0.26  0.52
+qual_4 -0.22 0.04  0.48
+qual_5  0.10 0.28  0.49
+qual_6  0.56 0.31 -0.27
+qual_7  0.24 0.14 -0.10
+qual_8  0.16 0.09 -0.07
+standardized coefficient of that sum in the outcome's equation: COMP 0.441 | LIKE 0.389 | CUSA 0.339 
+correlations between these outcome-specific sums (all 1 if the block acted through one dimension):
+     COMP LIKE CUSA
+COMP 1.00 0.92 0.41
+LIKE 0.92 1.00 0.73
+CUSA 0.41 0.73 1.00
+
+Could a path be produced by a poorly measured mediator? Under full mediation the path vanishes if the mediator's reliability is as low as
+the 'vanishing reliability' below. Compare it with the mediator's reliability (far below it: measurement error cannot explain the path):
+  QUAL -> CUSA [added]: coefficient 0.313 at the theory model's scores
+     via COMP: no possible reliability of this mediator alone makes the path vanish | reliability of COMP: alpha 0.776, rhoA 0.785
+     via LIKE: vanishing reliability 0.701 | reliability of LIKE: alpha 0.831, rhoA 0.837
+     all 2 mediators equally unreliable: no possible common reliability makes the path vanish
+     coefficient that remains when the mediators are corrected for unreliability at rhoA: 0.242

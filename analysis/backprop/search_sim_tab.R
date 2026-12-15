@@ -2,8 +2,9 @@
 # Args: [results file]
 options(width = 200); a <- commandArgs(TRUE); r <- readRDS(if (length(a)) a[1] else "results/search_sim.rds"); cells <- r$cells[seq_along(r$out), ]; alpha <- 0.05
 stages <- if (is.null(r$stages)) c("A", "B", "C1", "C2") else r$stages; level <- alpha / 4
-target <- c(path = "C1 -> C4", shared = "{C1, C2} -> construct -> {C4, C5}", undirected = "C4 <-> C5", second = "second dimension of C3 -> {C4, C5}", interaction = "C1*C2 -> C3")
-bare <- function(x) sub("^\\[[^]]*\\] ", "", x)                                           # an addition without its type prefix
+target <- c(path = "C1 -> C4", shared = "{C1, C2} -> construct -> {C4, C5}", undirected = "C4 <-> C5", second = "second dimension of C3 -> {C4, C5}", interaction = "C1*C2 -> C3", saturation = "tanh construct {C3} -> C5")
+same <- function(x) sub(" \\(the same model as .*\\)$", "", x)                              # a path that was numerically the same fit as another candidate keeps its own name
+bare <- function(x) sub("^\\[[^]]*\\] ", "", same(x))                                     # an addition without its type prefix
 pct <- function(x) sprintf("%5.1f%%", 100 * mean(x)); se <- function(x) sprintf("%.1f", 100 * sqrt(mean(x) * (1 - mean(x)) / length(x)))
 first_p <- function(o, s) vapply(o, function(x) { p <- x$steps$p[x$steps$stage == s & x$steps$step == 1]; if (length(p)) p else NA_real_ }, 0)   # p-value of the first test of stage s
 cat("Search simulation:", r$B, "generated data sets per test; stages", paste(stages, collapse = ", "), "\n")
@@ -22,19 +23,21 @@ for (i in which(cells$scenario %in% c("factor_null", "factor_lowrel"))) { o <- r
     cat(sprintf("   %s n = %d: a direct path was added in %s of the data sets (mean number of paths %.2f). Mediator check of these %d paths: a 'vanishing reliability' of the mediator exists for %d;\n      it is %.2f on average (quartiles %.2f to %.2f), and the mediator's alpha in the same samples is %.2f on average. Corrected at alpha, the mean coefficient of the paths goes from %.2f to %.2f\n",
               cells$scenario[i], cells$n[i], pct(np > 0), mean(np), nrow(md), sum(!is.na(v)), mean(v, na.rm = TRUE), quantile(v, .25, na.rm = TRUE), quantile(v, .75, na.rm = TRUE), mean(md$alpha),
               mean(abs(md$coef)), mean(abs(md$coef_corrected), na.rm = TRUE))) } }
+if (any(cells$scenario == "null_ordinal")) nothing("null_ordinal", paste0("\n1c. THE THEORY IS EXACTLY TRUE FOR THE CONTINUOUS RESPONSES, but every indicator is observed on a skewed 10-point scale\n",
+        "    (the category shares of the ECSI items). Coarse, bounded items bend the relations a little, so the composite model is only approximately true:\n"))
 
 cat("\n2. ONE STRUCTURE IS PLANTED: is it found, in the right place, and is anything else added?\n")
 tab <- do.call(rbind, lapply(which(cells$scenario %in% names(target)), function(i) { o <- r$out[[i]]; tg <- target[[cells$scenario[i]]]; ad <- lapply(o, function(x) bare(x$added))
   found <- vapply(ad, function(a) tg %in% a, TRUE); exact <- vapply(ad, function(a) identical(a, tg), TRUE)
   # weaker evidence: the planted structure is the best candidate of some test with p <= 5% (it is then added or listed as 'suggestive only')
-  sug <- vapply(o, function(x) any(x$steps$best == tg & x$steps$p <= alpha), TRUE)
+  sug <- vapply(o, function(x) any(same(x$steps$best) == tg & x$steps$p <= alpha), TRUE)
   data.frame(planted = cells$scenario[i], n = cells$n[i], data_sets = length(o), found = pct(found), SE = se(found), exactly_right = pct(exact), found_or_suggestive = pct(found | sug), nothing_added = pct(lengths(ad) == 0),
              something_else_only = pct(!found & lengths(ad) > 0), found_plus_extra = pct(found & lengths(ad) > 1), mean_number_added = round(mean(lengths(ad)), 2)) }))
 if (!is.null(tab)) { print(tab, row.names = FALSE)
   cat("   found = the planted structure was added | exactly_right = it is the only addition (right number, right place) |\n   found_or_suggestive = added, or the best candidate of a test with p <= 5% (the report then lists it as 'suggestive only')\n") }
 
 cat("\n3. What exactly was added (the most frequent outcomes per scenario; '-' = nothing)\n")
-for (i in seq_len(nrow(cells))) { ad <- vapply(r$out[[i]], function(o) if (length(o$added)) paste(o$added, collapse = "  +  ") else "-", ""); tb <- sort(table(ad), decreasing = TRUE)
+for (i in seq_len(nrow(cells))) { ad <- vapply(r$out[[i]], function(o) if (length(o$added)) paste(same(o$added), collapse = "  +  ") else "-", ""); tb <- sort(table(ad), decreasing = TRUE)
   cat(sprintf("   %s, n = %d\n", cells$scenario[i], cells$n[i])); for (j in seq_len(min(5, length(tb)))) cat(sprintf("      %5.1f%%  %s\n", 100 * tb[j] / length(ad), names(tb)[j])) }
 
 cat("\n4. Number of additions per data set (share of data sets, %)\n")

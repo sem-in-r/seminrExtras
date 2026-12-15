@@ -46,4 +46,11 @@ for (nm in nms) { f <- sprintf("results/search_cv_%s.rds", nm); if (!file.exists
   led <- rbind(`theory structure` = out["theory", ], `theory + search` = out["search", ], `all paths between constructs` = out["all_paths", ], `best model without constructs (ridge or forest)` = bound,
                `theory as % of the best model without constructs` = 100 * out["theory", ] / bound, `theory + search as % of it` = 100 * out["search", ] / bound)
   print(round(cbind(led, MEAN = c(rowMeans(led[1:4, ]), 100 * mean(out["theory", ]) / mean(bound), 100 * mean(out["search", ]) / mean(bound))), 3))
+  # every rung removes one restriction of the rung before it; the difference is what that restriction costs (or saves) out of sample
+  price <- rbind(`paths: only the theory's paths -> every upstream construct predicts every outcome` = out["all_paths", ] - out["theory", ],
+                 `weights: must represent their block -> free predictive weights (still one weighted sum per block)` = out["all_paths_pw", ] - out["all_paths", ],
+                 `constructs: one weighted sum per block -> every upstream indicator on its own (ridge)` = out["items_ridge", ] - out["all_paths", ],
+                 `linearity: ridge -> random forest on the same indicators` = out["items_forest", ] - out["items_ridge", ])
+  cat("\n6. THE PRICE OF EACH RESTRICTION: out-of-sample R2 gained by removing it (negative = the restriction helps prediction)\n")
+  print(round(cbind(price, MEAN = rowMeans(price)), 3))
 }

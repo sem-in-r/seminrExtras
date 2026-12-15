@@ -13,10 +13,16 @@
 #                             a smaller value ties the weights less to their own block, so they can move more
 #   SEARCH_LEVEL=0.05         the lenient rule: every stage tested at 5% on its own (default 0.0125 = 0.05 / 4, which keeps
 #                             the whole search at 5%)
+#   SEARCH_STAGES=B           run only some stages (letters without separators, e.g. B or AB or C1C2), from the theory model
+#   SEARCH_TANH_STARTS=10     every fit of a tanh construct gets this many random starts on top of its two informed
+#                             starts, on the observed and on the generated data alike (the loss has several local optima)
 options(width = 220); source("harness.R"); source("net_search.R"); RNGkind("L'Ecuyer-CMRG")
 args <- commandArgs(TRUE); B <- as.integer(args[1]); CORES <- as.integer(args[2]); only <- args[-(1:2)]
 PRODUCTS <- if (identical(Sys.getenv("SEARCH_PRODUCTS"), "upstream")) "upstream" else "predictors"; LAMBDA <- as.numeric(Sys.getenv("SEARCH_LAMBDA", "1")); LEVEL <- as.numeric(Sys.getenv("SEARCH_LEVEL", "0.0125"))
-suffix <- paste0(c(if (PRODUCTS == "upstream") "_upstream", if (LAMBDA != 1) paste0("_lambda", LAMBDA), if (LEVEL != 0.0125) paste0("_level", LEVEL)), collapse = "")
+STAGES <- Sys.getenv("SEARCH_STAGES", "ABC1C2"); stages <- c("A", "B", "C1", "C2")[c(grepl("A", STAGES), grepl("B", STAGES), grepl("C1", STAGES), grepl("C2", STAGES))]
+TANH <- as.integer(Sys.getenv("SEARCH_TANH_STARTS", "0"))
+suffix <- paste0(c(if (PRODUCTS == "upstream") "_upstream", if (LAMBDA != 1) paste0("_lambda", LAMBDA), if (LEVEL != 0.0125) paste0("_level", LEVEL), if (length(stages) < 4) paste0("_stages", STAGES),
+                   if (TANH > 0) paste0("_tanh", TANH)), collapse = "")
 mobi_sm_rev <- relationships(
   paths(from = "Image",        to = c("Expectation", "Quality", "Satisfaction", "Loyalty")),
   paths(from = "Expectation",  to = c("Quality", "Value", "Satisfaction")),
@@ -40,7 +46,9 @@ for (nm in names(cases)) { cs <- cases[[nm]]; pls <- suppressMessages(estimate_p
   if (PRODUCTS == "upstream") cat("product stage: products and squares of ANY upstream constructs (wider variant)\n")
   if (LAMBDA != 1) cat("weight on the measurement part of the loss:", LAMBDA, "\n")
   if (LEVEL != 0.0125) cat("LENIENT RULE: every stage is tested at", LEVEL, "on its own; the error rate of the whole search is then well above 5%\n")
+  if (length(stages) < 4) cat("only stage(s)", paste(stages, collapse = ", "), "\n")
+  if (TANH > 0) cat("every fit of a tanh construct:", TANH, "random starts on top of the two informed starts\n")
   file <- sprintf("results/search_%s%s.rds", nm, suffix)
-  if (B == 0) res <- readRDS(file) else { set.seed(20261215); res <- run_search(arch, cs$data, B = B, cores = CORES, level = LEVEL, products = PRODUCTS, min_draws = min(B, 200)) }
+  if (B == 0) res <- readRDS(file) else { set.seed(20261215); res <- run_search(arch, cs$data, B = B, cores = CORES, level = LEVEL, stages = stages, products = PRODUCTS, min_draws = min(B, 200), tanh_starts = TANH) }
   report_search(res, reliability = summary(pls)$reliability)
   if (B > 0) saveRDS(res, file) }

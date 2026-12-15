@@ -24,8 +24,8 @@ for (nm in nms) { L <- load_cv(nm); th <- L$out("theory"); se <- L$out("search")
   segments(th, ypos, se, ypos, col = light_blue, lwd = 2, lend = 1)
   segments(nc, ypos - 0.2, nc, ypos + 0.2, col = ink2, lwd = 1.6, lend = 1)                   # reference mark: the best model without constructs
   dot(th, ypos, light_blue); dot(se, ypos, dark_blue)
-  big <- which(se - th >= 0.02); if (length(big)) text(se[big], ypos[big] + 0.3, sprintf("%.2f", se[big]), cex = 0.8, col = ink)        # label only where the search changed something
-  if (length(big)) text(th[big], ypos[big] + 0.3, sprintf("%.2f", th[big]), cex = 0.8, col = ink)
+  big <- which(se - th >= 0.02); if (length(big)) text(se[big], ypos[big] + 0.42, sprintf("%.2f", se[big]), cex = 0.8, col = ink)       # label only where the search changed something
+  if (length(big)) text(th[big], ypos[big] + 0.42, sprintf("%.2f", th[big]), cex = 0.8, col = ink)
   mtext(sprintf("%s: what each outcome's upstream data predict", titles[[nm]]), side = 3, line = 3.1, adj = 0, at = left, cex = 1.1, font = 2, col = ink)
   mtext(sprintf("%d-fold cross-validation x %d; the search is repeated inside every training fold", L$folds, L$reps), side = 3, line = 2.0, adj = 0, at = left, cex = 0.8, col = ink2)
   par(xpd = NA); lx <- left; ly <- q + 0.95; w <- strwidth("M", cex = 0.8)

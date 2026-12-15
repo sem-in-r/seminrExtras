@@ -155,9 +155,14 @@ cands_C2 <- function(arch) { out <- list()
   for (t in names(arch$pred)) { nm <- paste0("N.", t); pr <- linear_preds(arch, t)
     if (!(nm %in% arch$pred[[t]])) out[[length(out) + 1]] <- list(type = "tanh", label = paste0("tanh construct {", paste(pr, collapse = ", "), "} -> ", t), node = nm, src = pr, to = t, k = length(pr) + 2) }
   out }
-fit_C2 <- function(cd, fit, data, light = FALSE) { b <- fit$beta[[cd$to]][cd$src]; Z <- fit$Z[, cd$src, drop = FALSE]; r <- fit$resid[, cd$to]
+# The loss of a network with a tanh construct has several local optima. The fit starts from two informed points and
+# keeps the better end point; extra > 0 adds that many random starts (bias N(0, 1), input weights N(0, 0.7^2)). The
+# test stays valid with any number of starts, because the generated data sets are fitted in exactly the same way.
+fit_C2 <- function(cd, fit, data, light = FALSE, extra = 0) { b <- fit$beta[[cd$to]][cd$src]; Z <- fit$Z[, cd$src, drop = FALSE]; r <- fit$resid[, cd$to]
   d1 <- b / sqrt(sum(b^2)); ev <- eigen(crossprod(Z * r, Z) / fit$n, symmetric = TRUE); d2 <- ev$vectors[, which.max(abs(ev$values))]   # fitted direction; main curvature direction of the residual
-  net_fit_best(apply_cand(fit$arch, cd), data, list(c(fit$par, setNames(list(c(1, 0.5 * d1)), cd$node)), c(fit$par, setNames(list(c(1, 0.5 * d2)), cd$node))), light = light) }
+  starts <- list(c(fit$par, setNames(list(c(1, 0.5 * d1)), cd$node)), c(fit$par, setNames(list(c(1, 0.5 * d2)), cd$node)))
+  for (i in seq_len(extra)) starts[[length(starts) + 1]] <- c(fit$par, setNames(list(c(rnorm(1), rnorm(length(cd$src), sd = 0.7))), cd$node))
+  net_fit_best(apply_cand(fit$arch, cd), data, starts, light = light) }
 
 # ---- Calibration: the same statistic in data where the current network is exactly true -----------
 # draw() returns the robust gains of all candidates in one generated data set. Every stage gets ONE search-adjusted
@@ -215,8 +220,9 @@ calibrate <- function(obs, draw, B = 199, h = 20, cores = 1, stat = c("bic", "z"
 # A test stops early once h generated data sets beat the observed one (and at least min_draws were generated). The
 # default h is the smallest number for which the p-value is then above alpha whatever the remaining data sets would
 # show, so stopping early does not turn a non-result into a result ("added" or "suggestive only").
+# tanh_starts = number of random starts that every fit of a tanh construct gets on top of its two informed starts (see fit_C2).
 run_search <- function(arch0, data, B = 199, h = NULL, cores = 1, alpha = 0.05, level = alpha / 4, stages = c("A", "B", "C1", "C2"), top = 8, max_steps = 8, verbose = TRUE,
-                       products = c("predictors", "upstream"), min_draws = 40) {
+                       products = c("predictors", "upstream"), min_draws = 40, tanh_starts = 0) {
   products <- match.arg(products); if (is.null(h)) h <- ceiling(alpha * (B + 1)); calib <- function(...) calibrate(..., min_draws = min_draws)
   if (1 / (B + 1) > level + 1e-9) warning(sprintf("With B = %d generated data sets the smallest possible p-value is %.4f, above the level %.4f of a stage: nothing can be added. Use B >= %d.",
                                                   B, 1 / (B + 1), level, ceiling(1 / level) - 1))
@@ -284,15 +290,16 @@ run_search <- function(arch0, data, B = 199, h = NULL, cores = 1, alpha = 0.05, 
     f1 <- net_fit(apply_cand(fit$arch, cands[[best]]), data, fit$par); record(cands[[best]], fit, f1, ev$G[best], ev$het[best], cal$p, "C1"); fit <- f1 }
   # C2: a tanh construct
   if ("C2" %in% stages) for (step in seq_len(max_steps)) { cands <- cands_C2(fit$arch); if (!length(cands)) break
-    fits <- lapply(cands, fit_C2, fit = fit, data = data); G <- mapply(function(f1, cd) gain(fit, f1, cd$to), fits, cands); het <- vapply(cands, het_cand, 0, fit = fit)
-    cal <- calib(G / het, function() { db <- net_generate(fit); fb <- net_fit(fit$arch, db, fit$par); vapply(cands, function(cd) gain(fb, fit_C2(cd, fb, db, light = TRUE), cd$to) / het_cand(cd, fb), 0) }, B, h, cores, "z")
+    fits <- lapply(cands, fit_C2, fit = fit, data = data, extra = tanh_starts); G <- mapply(function(f1, cd) gain(fit, f1, cd$to), fits, cands); het <- vapply(cands, het_cand, 0, fit = fit)
+    cal <- calib(G / het, function() { db <- net_generate(fit); fb <- net_fit(fit$arch, db, fit$par); vapply(cands, function(cd) gain(fb, fit_C2(cd, fb, db, light = TRUE, extra = tanh_starts), cd$to) / het_cand(cd, fb), 0) }, B, h, cores, "z")
     best <- cal$best
     tab <- data.frame(candidate = vapply(cands, function(x) x$label, ""), k = vapply(cands, function(x) x$k, 0), gain = round(G, 2), het_factor = round(het, 2), robust_gain = round(G / het, 2), chance_level = round(cal$chance, 2),
                       standardized = round(cal$Q, 2), p_alone = round(cal$p_each, 3))
-    if (!note("C2", step, tab[order(-tab$standardized), ], cal, cands[[best]], G[best], het[best], 2 * length(cands) + cal$draws * (2 * length(cands) + 1))) break
+    ns <- (2 + tanh_starts) * length(cands)                                 # fits of a tanh candidate per data set
+    if (!note("C2", step, tab[order(-tab$standardized), ], cal, cands[[best]], G[best], het[best], ns + cal$draws * (ns + 1))) break
     record(cands[[best]], fit, fits[[best]], G[best], het[best], cal$p, "C2"); fit <- fits[[best]] }
   list(setup = S, theory = theory, final = fit, added = added, suggested = suggested, log = log, n = n, refits = refits, failed = failed, nonconv = nonconv + net_count$n,
-       seconds = as.numeric(difftime(Sys.time(), t_start, units = "secs")), B = B, alpha = alpha, level = level, products = products)
+       seconds = as.numeric(difftime(Sys.time(), t_start, units = "secs")), B = B, alpha = alpha, level = level, products = products, tanh_starts = tanh_starts)
 }
 
 # ---- Could an added path come from a poorly measured mediator? ----------------------------------------

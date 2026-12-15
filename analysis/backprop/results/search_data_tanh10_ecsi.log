@@ -1,0 +1,46 @@
+
+
+==========================================================================================
+ECSI (mobi), theory model with Image -> Quality | n = 250 | 999 generated data sets per test | 1 cores
+theory model: Expectation <- {Image}; Quality <- {Image, Expectation}; Value <- {Expectation, Quality}; Satisfaction <- {Image, Expectation, Quality, Value}; Complaints <- {Satisfaction}; Loyalty <- {Image, Satisfaction, Complaints} 
+only stage(s) C2 
+every fit of a tanh construct: 10 random starts on top of the two informed starts
+  C2 step 1: best = tanh construct {Image} -> Expectation (gain 9.3, heteroskedasticity factor 1.50), search-adjusted p = 0.353 [200 draws] -> stop
+
+-- stage C2, step 1: nothing added (search-adjusted p = 0.353, 200 generated data sets)
+                                                           candidate k  gain het_factor robust_gain chance_level standardized p_alone
+                               tanh construct {Image} -> Expectation 3  9.28       1.50        6.17         3.02         1.55   0.090
+         tanh construct {Image, Satisfaction, Complaints} -> Loyalty 5 26.37       1.58       16.74        11.62         1.03   0.169
+                         tanh construct {Satisfaction} -> Complaints 3  3.11       0.90        3.47         3.12         0.39   0.383
+                      tanh construct {Image, Expectation} -> Quality 4  9.71       1.61        6.05         6.30         0.05   0.458
+ tanh construct {Image, Expectation, Quality, Value} -> Satisfaction 6 13.65       1.30       10.49        11.40        -0.23   0.562
+                      tanh construct {Expectation, Quality} -> Value 4  7.47       1.81        4.12         6.68        -1.41   0.950
+
+The whole network was re-estimated with all weights free 14673 times (641 s of computing in total). 0 of these estimations stopped at the iteration limit instead of converging.
+Columns: gain = n x drop of the criterion in units of the outcomes' residual variance, all weights re-estimated | het_factor = how much heteroskedastic residuals inflate such a gain
+        by chance in this data set (1 = not at all) | robust_gain = gain / het_factor | chance_level = mean robust gain of the same candidate in the generated data sets
+
+Decision rule: every stage is tested at p <= 0.0125, so that the whole search adds anything to a true model in at most 5% of data sets.
+
+What was added (in the order found):
+  nothing: no place for an additional path or construct passed the search-adjusted test
+
+Suggestive only (best candidate of a stage with p <= 0.05 within that stage, but not at the level of the whole search; NOT added):
+  none
+
+R2 of every outcome construct, theory model -> final model (all weights re-estimated):
+       Expectation Quality Value Satisfaction Complaints Loyalty
+theory       0.258   0.606 0.349        0.684      0.286    0.46
+final        0.258   0.606 0.349        0.684      0.286    0.46
+change       0.000   0.000 0.000        0.000      0.000    0.00
+Sum of R2 over outcomes: 2.643 -> 2.643. Share of the final explained variance that the theory's own structure already delivered: 100.0%
+Smallest correlation between a construct's scores in the theory model and in the final model: 1 
+
+Coefficients of the final model (rows = predictors, columns = outcomes):
+             Expectation Quality Value Satisfaction Complaints Loyalty
+Image              0.508   0.633              0.180              0.189
+Expectation                0.234 0.042        0.059                   
+Quality                          0.567        0.508                   
+Value                                         0.202                   
+Satisfaction                                             0.535   0.497
+Complaints                                                       0.062
