@@ -1,0 +1,214 @@
+Search simulation: 79 generated data sets per test; stages A, B, C1, C2 
+Decision rule: a stage adds its best candidate if the search-adjusted p <= 0.0125 (= 0.05 / 4), so that the whole search is at 5%.
+
+1. THE THEORY IS EXACTLY TRUE: how often is anything added? (target: at most 5%)
+   null          n = 250 (320 data sets)
+      anything added (the rule used):   3.4% (SE 1.0) | by stage: A   0.9%, B   0.3%, C1   0.3%, C2   1.9%
+      a rule of 5% per stage instead:   16.6% (SE 2.1) | by stage: A   3.8%, B   5.0%, C1   3.8%, C2   5.3%
+   null_het      n = 250 (160 data sets)
+      anything added (the rule used):   5.0% (SE 1.7) | by stage: A   2.5%, B   0.6%, C1   0.0%, C2   1.9%
+      a rule of 5% per stage instead:   18.1% (SE 3.0) | by stage: A   5.6%, B   3.8%, C1   4.4%, C2   8.1%
+   null_het_endo n = 250 (160 data sets)
+      anything added (the rule used):   5.6% (SE 1.8) | by stage: A   0.6%, B   2.5%, C1   0.6%, C2   1.9%
+      a rule of 5% per stage instead:   17.5% (SE 3.0) | by stage: A   6.2%, B   4.4%, C1   6.2%, C2   5.0%
+   null          n = 500 (160 data sets)
+      anything added (the rule used):   5.6% (SE 1.8) | by stage: A   2.5%, B   1.2%, C1   1.2%, C2   1.2%
+      a rule of 5% per stage instead:   18.1% (SE 3.0) | by stage: A   6.9%, B   6.2%, C1   3.8%, C2   3.8%
+   null_het      n = 500 (80 data sets)
+      anything added (the rule used):   2.5% (SE 1.7) | by stage: A   0.0%, B   0.0%, C1   1.2%, C2   1.2%
+      a rule of 5% per stage instead:   16.2% (SE 4.1) | by stage: A   3.8%, B   3.8%, C1   5.0%, C2   6.2%
+   null_het_endo n = 500 (80 data sets)
+      anything added (the rule used):   1.2% (SE 1.2) | by stage: A   1.2%, B   0.0%, C1   0.0%, C2   0.0%
+      a rule of 5% per stage instead:   13.8% (SE 3.9) | by stage: A   3.8%, B   5.0%, C1   2.5%, C2   3.8%
+
+1b. THE THEORY IS TRUE FOR COMMON FACTORS, the composites are measured with error (reliability 0.74; factor_lowrel: mediator 0.46).
+    Here a composite model must show weak direct paths around the mediator, so additions are not purely false:
+   factor_null   n = 250 (160 data sets)
+      anything added (the rule used):  10.0% (SE 2.4) | by stage: A   7.5%, B   0.6%, C1   1.9%, C2   0.6%
+      a rule of 5% per stage instead:   27.5% (SE 3.5) | by stage: A  15.0%, B   6.9%, C1   5.0%, C2   4.4%
+   factor_lowrel n = 250 (80 data sets)
+      anything added (the rule used):  35.0% (SE 5.3) | by stage: A  31.2%, B   1.2%, C1   1.2%, C2   1.2%
+      a rule of 5% per stage instead:   62.5% (SE 5.4) | by stage: A  60.0%, B   2.5%, C1   3.8%, C2   2.5%
+   factor_null   n = 500 (80 data sets)
+      anything added (the rule used):  13.8% (SE 3.9) | by stage: A   7.5%, B   5.0%, C1   0.0%, C2   1.2%
+      a rule of 5% per stage instead:   38.8% (SE 5.4) | by stage: A  27.5%, B  10.0%, C1   6.2%, C2   3.8%
+   factor_lowrel n = 500 (80 data sets)
+      anything added (the rule used):  71.2% (SE 5.1) | by stage: A  70.0%, B   1.2%, C1   1.2%, C2   3.8%
+      a rule of 5% per stage instead:   93.8% (SE 2.7) | by stage: A  91.2%, B   6.2%, C1   8.8%, C2  12.5%
+   factor_null n = 250: a direct path was added in   6.2% of the data sets (mean number of paths 0.06). Mediator check of these 10 paths: a 'vanishing reliability' of the mediator exists for 10;
+      it is 0.50 on average (quartiles 0.45 to 0.54), and the mediator's alpha in the same samples is 0.73 on average. Corrected at alpha, the mean coefficient of the paths goes from 0.19 to 0.13
+   factor_lowrel n = 250: a direct path was added in  25.0% of the data sets (mean number of paths 0.31). Mediator check of these 25 paths: a 'vanishing reliability' of the mediator exists for 25;
+      it is 0.31 on average (quartiles 0.24 to 0.38), and the mediator's alpha in the same samples is 0.43 on average. Corrected at alpha, the mean coefficient of the paths goes from 0.21 to 0.13
+   factor_null n = 500: a direct path was added in   6.2% of the data sets (mean number of paths 0.06). Mediator check of these 5 paths: a 'vanishing reliability' of the mediator exists for 5;
+      it is 0.59 on average (quartiles 0.56 to 0.64), and the mediator's alpha in the same samples is 0.72 on average. Corrected at alpha, the mean coefficient of the paths goes from 0.14 to 0.07
+   factor_lowrel n = 500: a direct path was added in  53.8% of the data sets (mean number of paths 0.75). Mediator check of these 62 paths: a 'vanishing reliability' of the mediator exists for 62;
+      it is 0.40 on average (quartiles 0.35 to 0.45), and the mediator's alpha in the same samples is 0.48 on average. Corrected at alpha, the mean coefficient of the paths goes from 0.17 to 0.06
+
+2. ONE STRUCTURE IS PLANTED: is it found, in the right place, and is anything else added?
+     planted   n data_sets  found  SE exactly_right found_or_suggestive nothing_added something_else_only found_plus_extra mean_number_added
+        path 250        80  71.2% 5.1         70.0%               91.2%         27.5%                1.2%             1.2%              0.74
+      shared 250        80  76.2% 4.8         73.8%               76.2%          2.5%               21.2%             2.5%              1.14
+  undirected 250        80  80.0% 4.5         77.5%               91.2%         18.8%                1.2%             2.5%              0.85
+      second 250        80  63.7% 5.4         63.7%               78.8%         33.8%                2.5%             0.0%              0.66
+ interaction 250        80  73.8% 4.9         71.2%               87.5%         13.8%               12.5%             2.5%              0.92
+        path 500        40 100.0% 0.0         97.5%              100.0%          0.0%                0.0%             2.5%              1.02
+      shared 500        40  97.5% 2.5         92.5%               97.5%          0.0%                2.5%             5.0%              1.07
+  undirected 500        40  95.0% 3.4         95.0%              100.0%          2.5%                2.5%             0.0%              0.98
+      second 500        40  95.0% 3.4         92.5%               97.5%          5.0%                0.0%             2.5%              0.98
+ interaction 500        40  92.5% 4.2         82.5%               97.5%          2.5%                5.0%            10.0%              1.15
+   found = the planted structure was added | exactly_right = it is the only addition (right number, right place) |
+   found_or_suggestive = added, or the best candidate of a test with p <= 5% (the report then lists it as 'suggestive only')
+
+3. What exactly was added (the most frequent outcomes per scenario; '-' = nothing)
+   null, n = 250
+       96.6%  -
+        1.2%  [tanh] tanh construct {C1, C2} -> C3
+        0.3%  [path] C1 -> C5
+        0.3%  [path] C2 -> C5
+        0.3%  [product] C3*C3 -> C4
+   null_het, n = 250
+       95.0%  -
+        1.9%  [path] C1 -> C4
+        0.6%  [path] C2 -> C4
+        0.6%  [second dimension] second dimension of C3 -> {C4, C5}
+        0.6%  [tanh] tanh construct {C1} -> C2
+   null_het_endo, n = 250
+       94.4%  -
+        1.9%  [second dimension] second dimension of C3 -> {C4, C5}
+        0.6%  [path] C1 -> C5
+        0.6%  [product] C1*C1 -> C2
+        0.6%  [second dimension] second dimension of C1 -> {C2, C3}
+   factor_null, n = 250
+       90.0%  -
+        2.5%  [path] C1 -> C4
+        1.9%  [path] C2 -> C5
+        1.2%  [path] C1 -> C5
+        0.6%  [path] C2 -> C4
+   path, n = 250
+       70.0%  [path] C1 -> C4
+       27.5%  -
+        1.2%  [path] C1 -> C4  +  [product] C1*C1 -> C3
+        1.2%  [product] C3*C3 -> C5
+   shared, n = 250
+       73.8%  [shared] {C1, C2} -> construct -> {C4, C5}
+        3.8%  [path] C1 -> C4
+        3.8%  [path] C2 -> C5
+        2.5%  -
+        2.5%  [path] C1 -> C4  +  [path] C1 -> C5
+   undirected, n = 250
+       77.5%  [undirected] C4 <-> C5
+       18.8%  -
+        1.2%  [product] C2*C2 -> C3
+        1.2%  [undirected] C4 <-> C5  +  [path] C2 -> C5
+        1.2%  [undirected] C4 <-> C5  +  [product] C1*C2 -> C3  +  [product] C3*C3 -> C4
+   second, n = 250
+       63.8%  [second dimension] second dimension of C3 -> {C4, C5}
+       33.8%  -
+        1.2%  [product] C1*C2 -> C3
+        1.2%  [tanh] tanh construct {C1, C2} -> C3
+   interaction, n = 250
+       71.2%  [product] C1*C2 -> C3
+       13.8%  -
+        3.8%  [tanh] tanh construct {C1, C2} -> C3
+        2.5%  [product] C1*C1 -> C3
+        1.2%  [path] C2 -> C4
+   factor_lowrel, n = 250
+       65.0%  -
+        7.5%  [path] C2 -> C5
+        5.0%  [undirected] C4 <-> C5
+        3.8%  [path] C1 -> C4
+        3.8%  [path] C2 -> C4
+   null, n = 500
+       94.4%  -
+        1.2%  [path] C2 -> C5
+        0.6%  [path] C2 -> C4
+        0.6%  [path] C2 -> C4  +  [second dimension] second dimension of C2 -> {C3, C4}
+        0.6%  [product] C1*C1 -> C2
+   null_het, n = 500
+       97.5%  -
+        1.2%  [product] C1*C1 -> C2
+        1.2%  [tanh] tanh construct {C3} -> C5
+   null_het_endo, n = 500
+       98.8%  -
+        1.2%  [path] C1 -> C5
+   factor_null, n = 500
+       86.2%  -
+        5.0%  [second dimension] second dimension of C1 -> {C2, C3}
+        2.5%  [path] C1 -> C5
+        1.2%  [path] C1 -> C4
+        1.2%  [path] C2 -> C4
+   path, n = 500
+       97.5%  [path] C1 -> C4
+        2.5%  [path] C1 -> C4  +  [path] C2 -> C4
+   shared, n = 500
+       92.5%  [shared] {C1, C2} -> construct -> {C4, C5}
+        2.5%  [path] C2 -> C5  +  [path] C1 -> C4
+        2.5%  [shared] {C1, C2} -> construct -> {C4, C5}  +  [product] H1*H1 -> C4
+        2.5%  [shared] {C1, C2} -> construct -> {C4, C5}  +  [tanh] tanh construct {C1} -> C2
+   undirected, n = 500
+       95.0%  [undirected] C4 <-> C5
+        2.5%  -
+        2.5%  [second dimension] second dimension of C3 -> {C4, C5}
+   second, n = 500
+       92.5%  [second dimension] second dimension of C3 -> {C4, C5}
+        5.0%  -
+        2.5%  [second dimension] second dimension of C3 -> {C4, C5}  +  [product] C3.1*C3.2 -> C4
+   interaction, n = 500
+       82.5%  [product] C1*C2 -> C3
+        2.5%  -
+        2.5%  [product] C1*C2 -> C3  +  [product] C1*C1 -> C2
+        2.5%  [product] C1*C2 -> C3  +  [product] C3*C3 -> C5
+        2.5%  [product] C2*C2 -> C3  +  [product] C1*C2 -> C3
+   factor_lowrel, n = 500
+       28.8%  -
+        8.8%  [path] C2 -> C4
+        8.8%  [path] C2 -> C5
+        7.5%  [undirected] C4 <-> C5
+        6.2%  [shared] {C1, C2} -> construct -> {C4, C5}
+
+4. Number of additions per data set (share of data sets, %)
+                          0    1    2 3 or more
+null, n = 250          96.6  3.4  0.0       0.0
+null_het, n = 250      95.0  5.0  0.0       0.0
+null_het_endo, n = 250 94.4  5.6  0.0       0.0
+factor_null, n = 250   90.0  9.4  0.6       0.0
+path, n = 250          27.5 71.2  1.2       0.0
+shared, n = 250         2.5 83.8 11.2       2.5
+undirected, n = 250    18.8 78.8  1.2       1.2
+second, n = 250        33.8 66.2  0.0       0.0
+interaction, n = 250   13.8 80.0  6.2       0.0
+factor_lowrel, n = 250 65.0 26.2  7.5       1.2
+null, n = 500          94.4  5.0  0.6       0.0
+null_het, n = 500      97.5  2.5  0.0       0.0
+null_het_endo, n = 500 98.8  1.2  0.0       0.0
+factor_null, n = 500   86.2 13.8  0.0       0.0
+path, n = 500           0.0 97.5  2.5       0.0
+shared, n = 500         0.0 92.5  7.5       0.0
+undirected, n = 500     2.5 97.5  0.0       0.0
+second, n = 500         5.0 92.5  2.5       0.0
+interaction, n = 500    2.5 82.5 12.5       2.5
+factor_lowrel, n = 500 28.7 41.2 21.2       8.8
+
+5. Per search: mean gain in the sum of R2 over the outcomes | mean number of free-weight re-estimations of the whole network | mean seconds (one core) |
+  per 1000 re-estimations: how many stopped at the iteration limit | generated data sets that could not be fitted (total) | searches that ended with an error (total)
+                   cell gain_sum_R2 re_estimations seconds not_converged_per_1000 failed_data_sets failed_searches
+          null, n = 250      0.0014            750     8.9                      0                0               0
+      null_het, n = 250      0.0030            774    10.0                      0                0               0
+ null_het_endo, n = 250      0.0031            778    11.9                      0                0               0
+   factor_null, n = 250      0.0031            816    13.2                      0                0               0
+          path, n = 250      0.0382           1137    16.6                      0                0               0
+        shared, n = 250      0.1043           1230    22.6                      0                0               0
+    undirected, n = 250      0.0012           1183    16.7                      0                0               0
+        second, n = 250      0.0480            938    40.4                      0                0               0
+   interaction, n = 250      0.0739           1368    65.9                      0                0               0
+ factor_lowrel, n = 250      0.0163           1046    24.7                      0                0               0
+          null, n = 500      0.0011            764    20.5                      0                0               0
+      null_het, n = 500      0.0010            771    14.5                      0                0               0
+ null_het_endo, n = 500      0.0001            746    12.2                      0                0               0
+   factor_null, n = 500      0.0029            895    14.1                      0                0               0
+          path, n = 500      0.0470           1208    14.9                      0                0               0
+        shared, n = 500      0.1142           1194    18.6                      0                0               0
+    undirected, n = 500      0.0007           1198    13.3                      0                0               0
+        second, n = 500      0.0559            983    24.0                      0                0               0
+   interaction, n = 500      0.0776           1366    21.4                      0                0               0
+ factor_lowrel, n = 500      0.0270           1425    17.0                      0                0               0

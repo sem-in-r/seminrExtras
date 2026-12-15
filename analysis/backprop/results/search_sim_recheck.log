@@ -1,0 +1,35 @@
+null           n=250 data set 124 | stored: [product] C3*C3 -> C4 | current code: [product] C3*C3 -> C4 | additions the same
+null           n=250 data set   1 (control, no product added) | identical in every stored number: TRUE
+null_het       n=250 data set   1 (control, no product added) | identical in every stored number: TRUE
+null_het_endo  n=250 data set 116 | stored: [product] C1*C1 -> C2 | current code: [product] C1*C1 -> C2 | additions the same
+null_het_endo  n=250 data set   1 (control, no product added) | identical in every stored number: TRUE
+factor_null    n=250 data set  11 | stored: [product] C3*C3 -> C4 | current code: [product] C3*C3 -> C4 | additions the same
+factor_null    n=250 data set  67 | stored: [product] C2*C2 -> C3 | current code: [product] C2*C2 -> C3 | additions the same
+factor_null    n=250 data set 155 | stored: [product] C1*C1 -> C3 | current code: [product] C1*C1 -> C3 | additions the same
+path           n=250 data set  43 | stored: [product] C3*C3 -> C5 | current code: [product] C3*C3 -> C5 | additions the same
+path           n=250 data set  45 | stored: [path] C1 -> C4 + [product] C1*C1 -> C3 | current code: [path] C1 -> C4 + [product] C1*C1 -> C3 | additions the same
+undirected     n=250 data set  26 | stored: [undirected] C4 <-> C5 + [product] C1*C2 -> C3 + [product] C3*C3 -> C4 | current code: [undirected] C4 <-> C5 + [product] C1*C2 -> C3 + [product] C3*C3 -> C4 | additions the same
+undirected     n=250 data set  33 | stored: [product] C2*C2 -> C3 | current code: [product] C2*C2 -> C3 | additions the same
+second         n=250 data set  30 | stored: [product] C1*C2 -> C3 | current code: [product] C1*C2 -> C3 | additions the same
+
+results/search_sim.rds, cells 1 to 8: 10 data sets with a product or square addition were re-run with the current code; the additions changed in 0 of them. 3 control data sets were reproduced exactly.
+null_ordinal   n=250 data set  12 | stored: [product] C3*C3 -> C4 | current code: [product] C3*C3 -> C4 | additions the same
+null_ordinal   n=250 data set  32 | stored: [product] C2*C2 -> C3 | current code: [product] C2*C2 -> C3 | additions the same
+null_ordinal   n=250 data set  64 | stored: [product] C2*C2 -> C3 | current code: [product] C2*C2 -> C3 | additions the same
+null_ordinal   n=250 data set 110 | stored: [product] C3*C3 -> C4 | current code: [product] C3*C3 -> C4 | additions the same
+null_ordinal   n=250 data set 114 | stored: [product] C1*C1 -> C2 | current code: [product] C1*C1 -> C2 | additions the same
+null_ordinal   n=250 data set 158 | stored: [product] C3*C3 -> C5 | current code: [product] C3*C3 -> C5 | additions the same
+null_ordinal   n=250 data set   1 (control, no product added) | identical in every stored number: TRUE
+null_ordinal   n=500 data set  28 | stored: [product] C3*C3 -> C4 | current code: [product] C3*C3 -> C4 | additions the same
+null_ordinal   n=500 data set  61 | stored: [product] C3*C3 -> C4 | current code: [product] C3*C3 -> C4 | additions the same
+null_ordinal   n=500 data set  64 | stored: [product] C3*C3 -> C4 | current code: [product] C3*C3 -> C4 | additions the same
+null_ordinal   n=500 data set   1 (control, no product added) | identical in every stored number: TRUE
+
+results/search_sim_ordinal.rds, cells 1 to 2: 9 data sets with a product or square addition were re-run with the current code; the additions changed in 0 of them. 2 control data sets were reproduced exactly.
+saturation     n=250 data set   1 (control, no product added) | identical in every stored number: TRUE
+saturation     n=500 data set   5 | stored: [product] C3*C3 -> C4 | current code: [product] C3*C3 -> C4 | additions the same
+saturation     n=500 data set  15 | stored: [product] C3*C3 -> C5 | current code: [product] C3*C3 -> C5 | additions the same
+saturation     n=500 data set  17 | stored: [product] C1*C1 -> C3 + [tanh] tanh construct {C3} -> C5 | current code: [product] C1*C1 -> C3 + [tanh] tanh construct {C3} -> C5 | additions the same
+saturation     n=500 data set   1 (control, no product added) | identical in every stored number: TRUE
+
+results/search_sim_saturation.rds, cells 1 to 2: 3 data sets with a product or square addition were re-run with the current code; the additions changed in 0 of them. 2 control data sets were reproduced exactly.
