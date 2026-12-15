@@ -34,12 +34,12 @@ for (nm in nms) { f <- sprintf("results/search_cv_%s.rds", nm); if (!file.exists
     cat("   on all cases the search added:", lab_of(full$added), "| suggestive only:", lab_of(full$suggested), "\n") }
   ft <- r$ins$forced_tab; steps <- nrow(ft); fk <- paste0("forced_", seq_len(steps)); fo <- t(vapply(fk, r2, numeric(length(outs)))); fi <- t(vapply(fk, r2_in, numeric(length(outs))))
   fl <- lapply(cv, `[[`, "forced")
-  cat("\n4. FORCED PATH: keep adding the best remaining empty construct (gain minus BIC penalty), supported or not\n")
+  cat("\n4. FORCED PATH: keep adding the best remaining empty construct (robust gain minus BIC penalty), supported or not\n")
   tab <- data.frame(step = 0:steps, added_on_all_cases = c("(theory model)", ft$addition), k = c(NA, ft$k), gain = c(NA, round(ft$gain, 1)), gain_minus_bic = c(NA, round(ft$gain_minus_bic, 1)),
                     R2_in = round(c(mean(inn["theory", ]), rowMeans(fi)), 4), R2_out = round(c(mean(out["theory", ]), rowMeans(fo)), 4),
                     same_first_s_in_folds = c(NA, vapply(seq_len(steps), function(s) round(100 * mean(vapply(fl, function(x) setequal(x[seq_len(min(s, length(x)))], ft$addition[seq_len(s)]), TRUE))), 0)))
   tab$change_in <- c(NA, round(diff(tab$R2_in), 4)); tab$change_out <- c(NA, round(diff(tab$R2_out), 4)); print(tab, row.names = FALSE)
-  cat("   R2_in, R2_out = mean over the outcomes of the in-sample and out-of-sample scale-score R2 | same_first_s_in_folds = % of training folds whose first s forced additions are the same set as on all cases\n")
+  cat("   gain = robust gain (gain divided by its heteroskedasticity factor) | R2_in, R2_out = mean over the outcomes of the in-sample and out-of-sample scale-score R2 |\n   same_first_s_in_folds = % of training folds whose first s forced additions are the same set as on all cases\n")
   cat("   out-of-sample R2 per outcome along the forced path\n"); print(round(rbind(theory = out["theory", ], fo), 3))
   bound <- pmax(out["items_ridge", ], out["items_forest", ])
   cat("\n5. STRUCTURE VERSUS DATA: how much of what the upstream data can predict does each structure deliver? (out-of-sample R2)\n")

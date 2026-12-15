@@ -17,6 +17,10 @@
 #   null_het     the theory is exactly true, but the size of every outcome's error depends on C1:
 #                error variance proportional to 0.3 + C1^2. The mean structure is unchanged, so nothing should be added;
 #                the usual score test of a path from C1 is inflated by a factor of about 2.5 in this population
+#   null_het_endo the theory is exactly true, but the size of the errors of C4 and C5 depends on their own predictor C3
+#                (error variance proportional to 0.3 + C3^2). C3 is endogenous, so the data generator of the test builds
+#                it anew and cannot reproduce this pattern in full; the usual test of the square of C3 is inflated by
+#                a factor of about 3.5
 # Args: REPS CORES B [scenario names ...]
 #   REPS = data sets per cell for the planted scenarios at the first sample size; cells where nothing is planted get more
 #          (false additions are rare events), the second sample size gets fewer (see reps_of below)
@@ -42,6 +46,7 @@ gen <- function(n, scen) { Bp <- Bt
   type <- if (scen %in% c("factor_null", "factor_lowrel")) "factor" else "composite"
   for (k in 1:J) { extra <- 0; ev <- 0
     if (scen == "null_het" && k >= 2) eps[, k] <- eps[, k] * sqrt((0.3 + Z[, 1]^2) / 1.3)                  # variance 1 on average, larger where C1 is extreme
+    if (scen == "null_het_endo" && k >= 4) eps[, k] <- eps[, k] * sqrt((0.3 + Z[, 3]^2) / 1.3)             # larger where the outcome's own predictor C3 is extreme
     if (scen == "interaction" && k == 3) { extra <- .25 * (Z[, 1] * Z[, 2] - R[1, 2]); ev <- .0625 * (1 + R[1, 2]^2) }
     if (scen == "second" && k == 5) { extra <- .3 * drop((X[[3]] - tcrossprod(Z[, 3], lamc)) %*% wb) / sdb; ev <- .09 }
     Z[, k] <- drop(Z %*% Bp[, k]) + extra + sqrt(1 - expl[k] - ev) * eps[, k]
@@ -50,18 +55,18 @@ gen <- function(n, scen) { Bp <- Bt
 # One data set and one search, all four stages, at the strict level (every stage at 0.05 / 4, so that the whole search
 # is at 5%). Every test of every stage is stored, which also shows what a lenient rule (every stage at 5%) would have
 # decided at the first test of a stage.
-# (min_draws = 20: a test stops as soon as 10 generated data sets beat the observed one, which cannot change a decision.)
-one <- function(n, scen, stages) { d <- gen(n, scen); r <- tryCatch(run_search(theory, d, B = B, h = max(10, round(B / 10)), cores = 1, stages = stages, verbose = FALSE, min_draws = 20), error = function(e) NULL)
+# (min_draws = 20: a test stops once 20 data sets were generated and 4 of them beat the observed one, which cannot change a decision.)
+one <- function(n, scen, stages) { d <- gen(n, scen); r <- tryCatch(run_search(theory, d, B = B, cores = 1, stages = stages, verbose = FALSE, min_draws = 20), error = function(e) NULL)
   if (is.null(r)) return(NULL)
   list(added = vapply(r$added, function(a) paste0("[", a$type, "] ", a$label), ""), stage = vapply(r$added, function(a) a$stage, ""), p_added = vapply(r$added, function(a) a$p, 0),
        steps = do.call(rbind, lapply(r$log, function(l) data.frame(stage = l$stage, step = l$step, best = l$best, p = l$p, draws = l$draws))),
        dR2 = sum(r$final$R2) - sum(r$theory$R2), med = mediator_check(r), seconds = r$seconds, refits = r$refits) }
 OUT <- Sys.getenv("SIM_OUT", "results/search_sim.rds"); NS <- as.integer(strsplit(Sys.getenv("SIM_N", "250,500"), ",")[[1]])
 STAGES <- if (identical(Sys.getenv("SIM_NOTANH"), "1")) c("A", "B", "C1") else c("A", "B", "C1", "C2")
-cells <- expand.grid(scenario = if (length(only)) only else c("null", "null_het", "factor_null", "path", "shared", "undirected", "second", "interaction", "factor_lowrel"), n = NS, stringsAsFactors = FALSE)
-# data sets per cell: first sample size  null 4 x REPS | null_het, factor_null 2 x REPS | all others REPS
-#                     later sample sizes null 2 x REPS | null_het, factor_null, factor_lowrel REPS | planted structures REPS / 2
-reps_of <- function(s, first) REPS * if (first) switch(s, null = 4, null_het = , factor_null = 2, 1) else switch(s, null = 2, null_het = , factor_null = , factor_lowrel = 1, 0.5)
+cells <- expand.grid(scenario = if (length(only)) only else c("null", "null_het", "null_het_endo", "factor_null", "path", "shared", "undirected", "second", "interaction", "factor_lowrel"), n = NS, stringsAsFactors = FALSE)
+# data sets per cell: first sample size  null 4 x REPS | null_het, null_het_endo, factor_null 2 x REPS | all others REPS
+#                     later sample sizes null 2 x REPS | null_het, null_het_endo, factor_null, factor_lowrel REPS | planted structures REPS / 2
+reps_of <- function(s, first) REPS * if (first) switch(s, null = 4, null_het = , null_het_endo = , factor_null = 2, 1) else switch(s, null = 2, null_het = , null_het_endo = , factor_null = , factor_lowrel = 1, 0.5)
 cells$reps <- mapply(reps_of, cells$scenario, cells$n == NS[1])
 set.seed(2026); seeds <- lapply(cells$reps, function(m) sample.int(1e8, m)); t0 <- Sys.time(); out <- list()
 # SIM_RESUME = 1: keep the cells that an interrupted run already finished (same arguments required) and continue after them

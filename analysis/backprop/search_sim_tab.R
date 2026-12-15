@@ -14,7 +14,7 @@ nothing <- function(scens, title) { cat(title)
     cat(sprintf("   %-13s n = %d (%d data sets)\n      anything added (the rule used): %s (SE %s) | by stage: %s\n      a rule of 5%% per stage instead:  %s (SE %s) | by stage: %s\n", cells$scenario[i], cells$n[i], length(o),
                 pct(any_add), se(any_add), paste(stages, vapply(stages, function(s) pct(vapply(st, function(x) s %in% x, TRUE)), ""), collapse = ", "),
                 pct(lenient), se(lenient), paste(stages, apply(p1 <= alpha, 2, function(x) pct(x[!is.na(x)])), collapse = ", "))) } }
-nothing(c("null", "null_het"), "\n1. THE THEORY IS EXACTLY TRUE: how often is anything added? (target: at most 5%)\n")
+nothing(c("null", "null_het", "null_het_endo"), "\n1. THE THEORY IS EXACTLY TRUE: how often is anything added? (target: at most 5%)\n")
 nothing(c("factor_null", "factor_lowrel"), paste0("\n1b. THE THEORY IS TRUE FOR COMMON FACTORS, the composites are measured with error (reliability 0.74; factor_lowrel: mediator 0.46).\n",
         "    Here a composite model must show weak direct paths around the mediator, so additions are not purely false:\n"))
 lr <- which(cells$scenario == "factor_lowrel")

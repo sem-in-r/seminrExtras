@@ -31,6 +31,6 @@ for (nm in names(cases)) { cs <- cases[[nm]]; pls <- suppressMessages(estimate_p
   if (PRODUCTS == "upstream") cat("product stage: products and squares of ANY upstream constructs (wider variant)\n")
   if (LAMBDA != 1) cat("weight on the measurement part of the loss:", LAMBDA, "\n")
   file <- sprintf("results/search_%s%s.rds", nm, suffix)
-  if (B == 0) res <- readRDS(file) else { set.seed(20261215); res <- run_search(arch, cs$data, B = B, h = max(20, round(B / 10)), cores = CORES, products = PRODUCTS) }
+  if (B == 0) res <- readRDS(file) else { set.seed(20261215); res <- run_search(arch, cs$data, B = B, cores = CORES, products = PRODUCTS, min_draws = min(B, 200)) }
   report_search(res, reliability = summary(pls)$reliability)
   if (B > 0) saveRDS(res, file) }

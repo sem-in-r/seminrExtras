@@ -3,6 +3,8 @@
 #   2. the profile loss has the same optimum as composite backprop trained by gradient descent (the demo's trainer)
 #   3. cold start and warm start reach the same solution; time per fit
 #   4. data generated from a fitted network reproduce that network when it is refitted
+#   5. the informed starting point of a second weighted sum reaches the best solution found from random starts
+#   6. the heteroskedasticity factor of a candidate is the chance level of its gain
 options(width = 200); source("harness.R"); source("net_search.R"); set.seed(1)
 for (nm in c("mobi", "corp")) { d <- if (nm == "mobi") mobi else corp_rep; mm <- if (nm == "mobi") mobi_mms[[1]] else corp_rep_mms[[1]]; sm <- if (nm == "mobi") mobi_sm else corp_rep_sm
   net <- sem_network(suppressMessages(estimate_pls(d, mm, sm))); arch <- arch_from_net(net); bl <- names(arch$items); en <- names(arch$pred)
@@ -43,4 +45,12 @@ for (nm in c("mobi", "corp")) { d <- if (nm == "mobi") mobi else corp_rep; mm <-
   for (j in bl[lengths(arch$items) >= 2]) { succ <- en[vapply(arch$pred, function(p) j %in% p, TRUE)]; if (length(succ) < 2) next; bm <- block_models(arch, j, succ); o <- fit_block(bm, j, succ, d, f$par)
     rs <- vapply(1:6, function(i) net_fit(bm$a2, d, c(o$f1$par, setNames(list(rnorm(length(arch$items[[j]]))), bm$n2)))$crit, 0)
     cat("5. second weighted sum in", j, ": criterion from the informed start", format(o$f2$crit, digits = 9), "| best of 6 random starts", format(min(rs), digits = 9), "| worst", format(max(rs), digits = 9), "\n") }
+  # 6. the heteroskedasticity factor. In data generated from the fitted theory model there is nothing to find, so the mean
+  #    gain of a one-parameter candidate is its chance level. That must equal the candidate's mean factor, so that the
+  #    robust gain (gain / factor) has mean 1 whatever the heteroskedasticity.
+  S <- theory_setup(arch); cA <- Filter(function(cd) cd$k == 1, cands_A(arch, S)); h0 <- vapply(cA, het_cand, 0, fit = f)
+  g <- replicate(400, { db <- net_generate(f); e <- eval_A(cA, net_fit(arch, db, f$par), db, FALSE); c(e$G, e$het) }); G <- g[seq_along(cA), ]; H <- g[length(cA) + seq_along(cA), ]
+  cat("6. heteroskedasticity factor of the", length(cA), "one-parameter candidates between constructs: in the observed data", paste(round(range(h0), 2), collapse = " to "),
+      "\n   400 generated data sets: mean gain per candidate", paste(round(range(rowMeans(G)), 2), collapse = " to "), "| mean factor", paste(round(range(rowMeans(H)), 2), collapse = " to "),
+      "| mean robust gain per candidate", paste(round(range(rowMeans(G / H)), 2), collapse = " to "), "| over all candidates", round(mean(G / H), 3), "(should be 1)\n")
 }

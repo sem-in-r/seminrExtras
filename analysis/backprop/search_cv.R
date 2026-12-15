@@ -43,19 +43,19 @@ ridge <- function(X, y, grid = 10^seq(-3, 3, length.out = 31)) { n <- nrow(X); m
   press <- vapply(grid * n, function(l) { sh <- d2 / (d2 + l); e <- (y - ym) - drop(sv$u %*% (sh * uy)); h <- 1 / n + drop(sv$u^2 %*% sh); sum((e / (1 - h))^2) }, 0)
   l <- grid[which.min(press)] * n; b <- drop(sv$v %*% (sv$d / (d2 + l) * uy))
   list(predict = function(Xn) ym + drop(((Xn - rep(mu, each = nrow(Xn))) / rep(s, each = nrow(Xn))) %*% b), penalty = l / n) }
-# forced path: add the best remaining candidate of any kind, by gain minus k * log(n); no test, no stopping
+# forced path: add the best remaining candidate of any kind, by robust gain minus k * log(n); no test, no stopping
 greedy_path <- function(fit, data, S, steps, top = 8, after = function(fit) NULL) { n <- fit$n; path <- list()
   for (s in seq_len(steps)) { opts <- list()
     add <- function(label, type, k, G, get) opts[[length(opts) + 1]] <<- list(label = label, type = type, k = k, G = G, get = get)
     # a block that already acts through two weighted sums (its ".1" and ".2" nodes) is not offered a "missing path" to the same outcome
     twice <- function(j, t) paste0(j, ".1") %in% fit$arch$pred[[t]]
     cA <- Filter(function(cd) (cd$type == "path" && !twice(cd$from, cd$to)) || (cd$type == "shared" && !any(outer(cd$src, cd$to, Vectorize(twice)))), cands_A(fit$arch, S))
-    if (length(cA)) { ev <- eval_A(cA, fit, data); for (i in seq_along(cA)) local({ f1 <- ev$fits[[i]]; add(cA[[i]]$label, cA[[i]]$type, cA[[i]]$k, ev$G[i], function() f1) }) }
+    if (length(cA)) { ev <- eval_A(cA, fit, data); for (i in seq_along(cA)) local({ f1 <- ev$fits[[i]]; add(cA[[i]]$label, cA[[i]]$type, cA[[i]]$k, ev$R[i], function() f1) }) }
     for (j in Filter(function(j) length(fit$arch$items[[j]]) >= 2 && sum(vapply(fit$arch$pred, function(pr) j %in% pr, TRUE)) >= 2, S$blocks)) local({
       succ <- names(fit$arch$pred)[vapply(fit$arch$pred, function(pr) j %in% pr, TRUE)]; o <- fit_block(block_models(fit$arch, j, succ), j, succ, data, fit$par)
-      add(paste0("second dimension of ", j, " -> {", paste(succ, collapse = ", "), "}"), "second dimension", 2 * length(fit$arch$items[[j]]) + length(succ) - 4, gain(fit, o$f2, succ), function() o$f2) })
-    c1 <- cands_C1(fit$arch); if (length(c1)) { e1 <- eval_C1(c1, fit, data, top); for (i in which(!is.na(e1$G))) local({ cd <- c1[[i]]; add(cd$label, "product", 1, e1$G[i], function() net_fit(apply_cand(fit$arch, cd), data, fit$par)) }) }
-    for (cd in cands_C2(fit$arch)) local({ f1 <- fit_C2(cd, fit, data); add(cd$label, "tanh", cd$k, gain(fit, f1, cd$to), function() f1) })
+      add(paste0("second dimension of ", j, " -> {", paste(succ, collapse = ", "), "}"), "second dimension", 2 * length(fit$arch$items[[j]]) + length(succ) - 4, gain(fit, o$f2, succ) / het_block(fit, j, succ), function() o$f2) })
+    c1 <- cands_C1(fit$arch); if (length(c1)) { e1 <- eval_C1(c1, fit, data, top); for (i in which(!is.na(e1$G))) local({ cd <- c1[[i]]; add(cd$label, "product", 1, e1$R[i], function() net_fit(apply_cand(fit$arch, cd), data, fit$par)) }) }
+    for (cd in cands_C2(fit$arch)) local({ f1 <- fit_C2(cd, fit, data); add(cd$label, "tanh", cd$k, gain(fit, f1, cd$to) / het_cand(cd, fit), function() f1) })
     if (!length(opts)) break
     q <- vapply(opts, function(o) o$G - o$k * log(n), 0); b <- opts[[which.max(q)]]; fit <- b$get()
     path[[s]] <- list(label = b$label, type = b$type, k = b$k, G = b$G, bic = max(q), sumR2 = sum(fit$R2), out = after(fit)) }
@@ -67,7 +67,7 @@ one_split <- function(cs, arch, S, train, test, B, nested = TRUE) { outs <- S$en
   res$naive <- matrix(colMeans(y_tr), nrow(test), length(outs), byrow = TRUE, dimnames = list(NULL, outs))
   pls <- fit_pls(cs$mm, cs$sm)(train); P <- lab_predict(pls, test, "DA"); res$pls <- vapply(outs, function(t) rowMeans(P[, arch$items[[t]], drop = FALSE]), numeric(nrow(test)))
   f0 <- net_fit(arch, nd); res$theory <- scale_pred(f0, test, outs)
-  if (nested) { sr <- run_search(arch, nd, B = B, h = max(20, round(B / 10)), cores = 1, verbose = FALSE); res$search <- scale_pred(sr$final, test, outs)
+  if (nested) { sr <- run_search(arch, nd, B = B, cores = 1, verbose = FALSE); res$search <- scale_pred(sr$final, test, outs)
     res$added <- vapply(sr$added, function(a) paste0("[", a$type, "] ", a$label), ""); res$suggested <- vapply(sr$suggested, function(a) paste0("[", a$type, "] ", a$label), "") }
   fa <- net_fit(arch_all(arch), nd, f0$par); res$all_paths <- scale_pred(fa, test, outs)
   res$all_paths_pw <- scale_pred(fit_pw(arch, nd, fa), test, outs)
