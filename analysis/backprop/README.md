@@ -22,6 +22,13 @@ demo's functions so that there is one implementation.
 | `cmb_endo.R` | Simulations: unmeasured method factor, blind and anchored by marker items (common method bias), and unmeasured confounder (endogeneity) |
 | `graph_losses.R`, `graph.R`, `graph_sim.R` | Graphs of empty constructs (hidden units, linear or nonlinear, fed by constructs or indicators); cross-validation and planted-effect simulation |
 | `ecsi_iq.R` | ECSI with Image -> Quality added: full method comparison, original vs revised |
+| `net_engine.R` | Cheap estimator for composite networks with empty constructs: paths and loadings solved in closed form inside the loss, BFGS on the weights only, all weights free in every fit; generator of data in which a fitted network is exactly true |
+| `net_search.R` | The structured search: candidate places for an empty construct (between constructs, inside a block, product, tanh), the search-adjusted test, the mediator-reliability check, the report |
+| `search_check.R` | Checks of the engine: gradient, same optimum as the demo's gradient descent, timing, generator, starting values |
+| `search_sim.R`, `search_sim_tab.R` | Simulation of the search: false additions when nothing is there, recovery of planted structures |
+| `search_data.R` | The search on ECSI and corporate reputation (`Rscript search_data.R 999 1`; `0` instead of `999` prints the saved reports again) |
+| `search_confirm.R` | Added paths checked with standard PLS-SEM tools (seminr bootstrap, BIC, CVPAT) |
+| `search_cv.R`, `search_cv_tab.R`, `search_figs.R` | Structure versus data: nested cross-validation of a ladder of models from the theory structure to models without constructs; forced additions; two figures |
 | `sim_population.R` | Populations and specifications shared by the simulations |
 | `sim.R`, `sim_cb.R`, `simsum.R` | First simulation (composite vs common-factor population) |
 | `sim2.R`, `sim2sum.R`, `sim2tab.R` | Extended simulation (heavy tails, omitted path, collinear blocks) |
