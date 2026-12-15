@@ -11,9 +11,10 @@
 #   factor_null  common-factor population in which the theory is exactly true for the factors (every block has
 #                reliability about 0.74). For composites the theory is then only approximately true: measurement error
 #                in the mediator C3 leaves small direct paths from C1 and C2 to C4 and C5 (in the population each has a
-#                gain of 2 to 4 per 1000 cases, and C4 <-> C5 one of 2.6)
+#                gain of about 3 per 1000 cases, C4 <-> C5 one of about 2.5 and the shared construct one of about 10)
 #   factor_lowrel as factor_null, but the mediator C3 is measured poorly (loadings .5, .45, .4, .35; reliability about
-#                0.46). The direct paths that a composite model must show are now large (gain 12 to 15 per 1000 cases)
+#                0.46). The direct paths that a composite model must show are now large (gain 12 to 15 per 1000 cases;
+#                the shared construct about 41)
 #   null_het     the theory is exactly true, but the size of every outcome's error depends on C1:
 #                error variance proportional to 0.3 + C1^2. The mean structure is unchanged, so nothing should be added;
 #                the usual score test of a path from C1 is inflated by a factor of about 2.5 in this population
@@ -60,14 +61,14 @@ one <- function(n, scen, stages) { d <- gen(n, scen); r <- tryCatch(run_search(t
   if (is.null(r)) return(NULL)
   list(added = vapply(r$added, function(a) paste0("[", a$type, "] ", a$label), ""), stage = vapply(r$added, function(a) a$stage, ""), p_added = vapply(r$added, function(a) a$p, 0),
        steps = do.call(rbind, lapply(r$log, function(l) data.frame(stage = l$stage, step = l$step, best = l$best, p = l$p, draws = l$draws))),
-       dR2 = sum(r$final$R2) - sum(r$theory$R2), med = mediator_check(r), seconds = r$seconds, refits = r$refits) }
+       dR2 = sum(r$final$R2) - sum(r$theory$R2), med = mediator_check(r), seconds = r$seconds, refits = r$refits, failed = r$failed, nonconv = r$nonconv) }
 OUT <- Sys.getenv("SIM_OUT", "results/search_sim.rds"); NS <- as.integer(strsplit(Sys.getenv("SIM_N", "250,500"), ",")[[1]])
 STAGES <- if (identical(Sys.getenv("SIM_NOTANH"), "1")) c("A", "B", "C1") else c("A", "B", "C1", "C2")
 cells <- expand.grid(scenario = if (length(only)) only else c("null", "null_het", "null_het_endo", "factor_null", "path", "shared", "undirected", "second", "interaction", "factor_lowrel"), n = NS, stringsAsFactors = FALSE)
 # data sets per cell: first sample size  null 4 x REPS | null_het, null_het_endo, factor_null 2 x REPS | all others REPS
 #                     later sample sizes null 2 x REPS | null_het, null_het_endo, factor_null, factor_lowrel REPS | planted structures REPS / 2
 reps_of <- function(s, first) REPS * if (first) switch(s, null = 4, null_het = , null_het_endo = , factor_null = 2, 1) else switch(s, null = 2, null_het = , null_het_endo = , factor_null = , factor_lowrel = 1, 0.5)
-cells$reps <- mapply(reps_of, cells$scenario, cells$n == NS[1])
+cells$reps <- ceiling(mapply(reps_of, cells$scenario, cells$n == NS[1]))
 set.seed(2026); seeds <- lapply(cells$reps, function(m) sample.int(1e8, m)); t0 <- Sys.time(); out <- list()
 # SIM_RESUME = 1: keep the cells that an interrupted run already finished (same arguments required) and continue after them
 if (identical(Sys.getenv("SIM_RESUME"), "1") && file.exists(OUT)) { old <- readRDS(OUT); stopifnot(identical(old$cells, cells), old$B == B); out <- old$out; cat("resuming after", length(out), "finished cells\n") }

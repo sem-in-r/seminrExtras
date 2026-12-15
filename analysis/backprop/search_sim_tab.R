@@ -17,10 +17,11 @@ nothing <- function(scens, title) { cat(title)
 nothing(c("null", "null_het", "null_het_endo"), "\n1. THE THEORY IS EXACTLY TRUE: how often is anything added? (target: at most 5%)\n")
 nothing(c("factor_null", "factor_lowrel"), paste0("\n1b. THE THEORY IS TRUE FOR COMMON FACTORS, the composites are measured with error (reliability 0.74; factor_lowrel: mediator 0.46).\n",
         "    Here a composite model must show weak direct paths around the mediator, so additions are not purely false:\n"))
-lr <- which(cells$scenario == "factor_lowrel")
-for (i in lr) { o <- r$out[[i]]; np <- vapply(o, function(x) sum(grepl("^\\[path\\]", x$added)), 0); md <- do.call(rbind, lapply(o, `[[`, "med"))
-  if (!is.null(md)) cat(sprintf("   factor_lowrel n = %d: a direct path was added in %s of the data sets (mean number of paths %.2f). For those paths the 'vanishing reliability' of the mediator was %.2f on average\n      (quartiles %.2f to %.2f), and the mediator's alpha in the same samples %.2f on average: the check flags them as possible measurement artefacts\n",
-              cells$n[i], pct(np > 0), mean(np), mean(md$vanishing), quantile(md$vanishing, .25), quantile(md$vanishing, .75), mean(md$alpha))) }
+for (i in which(cells$scenario %in% c("factor_null", "factor_lowrel"))) { o <- r$out[[i]]; np <- vapply(o, function(x) sum(grepl("^\\[path\\]", x$added)), 0); md <- do.call(rbind, lapply(o, `[[`, "med"))
+  if (!is.null(md)) { md <- md[md$status == "added", ]; v <- md$vanishing
+    cat(sprintf("   %s n = %d: a direct path was added in %s of the data sets (mean number of paths %.2f). Mediator check of these %d paths: a 'vanishing reliability' of the mediator exists for %d;\n      it is %.2f on average (quartiles %.2f to %.2f), and the mediator's alpha in the same samples is %.2f on average. Corrected at alpha, the mean coefficient of the paths goes from %.2f to %.2f\n",
+              cells$scenario[i], cells$n[i], pct(np > 0), mean(np), nrow(md), sum(!is.na(v)), mean(v, na.rm = TRUE), quantile(v, .25, na.rm = TRUE), quantile(v, .75, na.rm = TRUE), mean(md$alpha),
+              mean(abs(md$coef)), mean(abs(md$coef_corrected), na.rm = TRUE))) } }
 
 cat("\n2. ONE STRUCTURE IS PLANTED: is it found, in the right place, and is anything else added?\n")
 tab <- do.call(rbind, lapply(which(cells$scenario %in% names(target)), function(i) { o <- r$out[[i]]; tg <- target[[cells$scenario[i]]]; ad <- lapply(o, function(x) bare(x$added))
@@ -39,7 +40,10 @@ for (i in seq_len(nrow(cells))) { ad <- vapply(r$out[[i]], function(o) if (lengt
 cat("\n4. Number of additions per data set (share of data sets, %)\n")
 cnt <- t(vapply(seq_len(nrow(cells)), function(i) { k <- pmin(lengths(lapply(r$out[[i]], `[[`, "added")), 3); as.numeric(table(factor(k, 0:3))) / length(k) }, numeric(4)))
 dimnames(cnt) <- list(paste0(cells$scenario, ", n = ", cells$n), c("0", "1", "2", "3 or more")); print(round(100 * cnt, 1))
-cat("\n5. Per search: mean gain in the sum of R2 over the outcomes | mean number of free-weight re-estimations of the whole network | mean seconds (one core)\n")
-print(data.frame(cell = paste0(cells$scenario, ", n = ", cells$n), gain_sum_R2 = round(vapply(r$out, function(o) mean(vapply(o, `[[`, 0, "dR2")), 0), 4),
-                 re_estimations = round(vapply(r$out, function(o) mean(vapply(o, function(x) if (is.null(x$refits)) NA_real_ else x$refits, 0)), 0)),
-                 seconds = round(vapply(r$out, function(o) mean(vapply(o, `[[`, 0, "seconds")), 0), 1)), row.names = FALSE)
+cat("\n5. Per search: mean gain in the sum of R2 over the outcomes | mean number of free-weight re-estimations of the whole network | mean seconds (one core) |\n",
+    "  per 1000 re-estimations: how many stopped at the iteration limit | generated data sets that could not be fitted (total) | searches that ended with an error (total)\n", sep = "")
+num <- function(o, what) vapply(o, function(x) if (is.null(x[[what]])) NA_real_ else as.numeric(x[[what]]), 0)
+print(data.frame(cell = paste0(cells$scenario, ", n = ", cells$n), gain_sum_R2 = round(vapply(r$out, function(o) mean(num(o, "dR2")), 0), 4),
+                 re_estimations = round(vapply(r$out, function(o) mean(num(o, "refits")), 0)), seconds = round(vapply(r$out, function(o) mean(num(o, "seconds")), 0), 1),
+                 not_converged_per_1000 = round(vapply(r$out, function(o) 1000 * sum(num(o, "nonconv")) / sum(num(o, "refits")), 0), 2),
+                 failed_data_sets = vapply(r$out, function(o) sum(num(o, "failed")), 0), failed_searches = cells$reps - lengths(r$out)), row.names = FALSE)

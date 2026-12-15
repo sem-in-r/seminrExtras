@@ -61,17 +61,23 @@ het_cand <- function(cd, fit) { Z <- fit$Z
 het_block <- function(fit, j, succ) het_pool(vapply(succ, function(t) het_factor(fit, t, fit$P$X[, fit$P$blk == match(j, fit$P$blocks), drop = FALSE]), c(f = 0, m = 0)))
 
 # ---- Stage A: between constructs -----------------------------------------------------------------
+# number of connected pieces of a table of open cells (rows = source constructs, columns = outcomes)
+n_pieces <- function(open) { nr <- nrow(open); lab <- seq_len(nr + ncol(open))
+  for (i in seq_len(nr)) for (j in seq_len(ncol(open))) if (open[i, j]) { a <- lab[i]; b <- lab[nr + j]; lab[lab == a | lab == b] <- min(a, b) }
+  length(unique(lab)) }
 cands_A <- function(arch, S) { out <- list(); lay <- S$layer
   open <- lapply(setNames(S$endo, S$endo), function(t) setdiff(S$blocks[lay < lay[t]], arch$pred[[t]]))      # upstream constructs with no path to t
   for (t in S$endo) for (i in open[[t]]) out[[length(out) + 1]] <- list(type = "path", label = paste(i, "->", t), from = i, to = t, k = 1)
   tg <- S$endo[lengths(open) > 0]; lin <- Filter(function(e) e$type == "linear", arch$extra); have <- vapply(lin, function(e) paste(sort(e$to), collapse = "+"), "")
   if (length(tg) >= 2) for (m in 2:length(tg)) for (T in combn(tg, m, simplify = FALSE)) {
     src <- S$blocks[lay < min(lay[T])]; src <- src[vapply(src, function(i) !all(vapply(T, function(t) i %in% arch$pred[[t]], TRUE)), TRUE)]
-    nc <- vapply(T, function(t) sum(!src %in% arch$pred[[t]]), 0)                                               # open cells per outcome
+    if (!length(src)) next
+    open <- matrix(vapply(T, function(t) !(src %in% arch$pred[[t]]), logical(length(src))), nrow = length(src)); nc <- colSums(open)   # open cells: source is not yet a predictor of the outcome
+    k <- length(src) + length(T) - n_pieces(open)                                                               # free parameters of one construct on the open cells
     # keep it only if one construct is a real restriction (fewer parameters than the separate paths)
-    if (length(src) >= 1 && all(nc > 0) && sum(nc) > length(src) + length(T) - 1 && !(paste(sort(T), collapse = "+") %in% have))
+    if (all(nc > 0) && sum(nc) > k && !(paste(sort(T), collapse = "+") %in% have))
       out[[length(out) + 1]] <- list(type = "shared", label = paste0("{", paste(src, collapse = ", "), "} -> construct -> {", paste(T, collapse = ", "), "}"),
-                                     node = paste0("H", length(lin) + 1), src = src, to = T, k = length(src) + length(T) - 1) }
+                                     node = paste0("H", length(lin) + 1), src = src, to = T, k = k) }
   if (length(S$endo) >= 2) for (pr in combn(S$endo, 2, simplify = FALSE))
     if (lay[pr[1]] == lay[pr[2]] && !any(vapply(arch$tied, function(x) setequal(x, pr), TRUE)))
       out[[length(out) + 1]] <- list(type = "undirected", label = paste(pr[1], "<->", pr[2]), pair = pr, k = 1)
@@ -96,9 +102,15 @@ eval_A <- function(cands, fit, data, keep = TRUE) { n <- fit$n
     a1 <- apply_cand(fit$arch, cd)
     st <- if (cd$type == "path") fit$par else c(fit$par, setNames(list(shared_start(fit, cd$src, cd$to)), cd$node))
     f1 <- net_fit(a1, data, st, light = !keep)
-    list(G = gain(fit, f1, cd$to), fit = if (keep) f1) })
+    list(G = gain(fit, f1, cd$to), crit = f1$crit, fit = if (keep) f1) })
   G <- vapply(res, function(x) x$G, 0); het <- vapply(cands, het_cand, 0, fit = fit)
-  list(G = G, het = het, R = G / het, fits = lapply(res, function(x) x$fit)) }                     # R = robust gain
+  list(G = G, het = het, R = G / het, crit = vapply(res, function(x) if (is.null(x$crit)) NA_real_ else x$crit, 0), fits = lapply(res, function(x) x$fit)) }   # R = robust gain
+# Candidates that are the same model are merged into one (same fitted criterion and same residuals; "fits" are the full
+# fits). This happens for single paths into a table of effects that a shared construct already covers: with two
+# sources and two outcomes each of the four paths makes the table unrestricted. Returns, for every model, the index of
+# the first model it is equal to.
+same_model <- function(crit, fits, tol = 1e-6) vapply(seq_along(crit), function(i) { if (is.na(crit[i])) return(i)
+  which(vapply(seq_len(i), function(j) !is.na(crit[j]) && abs(crit[j] - crit[i]) < tol && max(abs(fits[[j]]$resid - fits[[i]]$resid)) < 1e-3, TRUE))[1] }, 1L)
 
 # ---- Stage B: a second dimension inside a block --------------------------------------------------
 # M1: the block feeds its outcomes through ONE free weighted sum of its items (not tied to representing the items)
@@ -175,20 +187,23 @@ standardized <- function(Gall) { m <- nrow(Gall); T <- pmax(Gall, 0)^(1 / 3); mu
 calibrate <- function(obs, draw, B = 199, h = 20, cores = 1, stat = c("bic", "z"), k = NULL, n = NULL, obs_scale = NULL, min_draws = 40) {
   stat <- match.arg(stat); nc <- length(obs); has_scale <- !is.null(obs_scale); width <- if (has_scale) 2 * nc else nc
   check <- if (has_scale) nc + seq_len(nc) else seq_len(nc)                 # columns that must be complete in a usable draw
-  null <- NULL; chunk <- max(4 * cores, 8)
+  null <- NULL; chunk <- 8
+  # Every generated data set gets its own seed, all drawn here, plus one seed to continue from afterwards. The result is
+  # then the same for any number of cores. (Left to itself, mclapply hands the same random-number streams to its workers
+  # in every call, so with cores > 1 each chunk would repeat the previous one.)
+  seeds <- sample.int(.Machine$integer.max, B + 1)
   eval_stat <- function(null) { ok <- stats::complete.cases(null[, check, drop = FALSE]); failed <- sum(!ok); null <- null[ok, , drop = FALSE]
     Gall <- rbind(obs, null[, seq_len(nc), drop = FALSE])
     cr <- if (stat == "bic") corrected(Gall, k, n, if (has_scale) rbind(obs_scale, null[, check, drop = FALSE]) else Gall) else standardized(Gall)
     T <- apply(cr$Q, 1, max, na.rm = TRUE); ex <- sum(T[-1] >= T[1]) + failed
     list(ex = ex, B = nrow(null) + failed, failed = failed, cr = cr, each = (1 + failed + colSums(null[, seq_len(nc), drop = FALSE] >= rep(obs, each = nrow(null)))) / (1 + failed + nrow(null))) }
   repeat { m <- min(chunk, B - NROW(null))
-    # every generated data set gets its own seed, drawn here. (Left to itself, mclapply hands the same random-number
-    # streams to its workers in every call, so with cores > 1 each chunk would repeat the previous one.)
-    seeds <- sample.int(.Machine$integer.max, m)
-    new <- parallel::mclapply(seeds, function(sd) { set.seed(sd); tryCatch(draw(), error = function(e) rep(NA_real_, width)) }, mc.cores = cores, mc.set.seed = FALSE)
+    new <- parallel::mclapply(seeds[NROW(null) + seq_len(m)], function(sd) { set.seed(sd); n0 <- net_count$n; v <- tryCatch(draw(), error = function(e) rep(NA_real_, width))
+      d <- net_count$n - n0; net_count$n <- n0; c(v, d) }, mc.cores = cores, mc.set.seed = FALSE)            # last entry: fits of this draw that did not converge
     null <- rbind(null, do.call(rbind, new)); st <- eval_stat(null)
     if (nrow(null) >= B || (nrow(null) >= min_draws && st$ex >= h)) break }
-  list(p = (1 + st$ex) / (1 + st$B), draws = st$B, failed = st$failed, best = which.max(st$cr$Q[1, ]), chance = st$cr$chance, corrected = st$cr$corrected, Q = st$cr$Q[1, ],
+  set.seed(seeds[B + 1])
+  list(p = (1 + st$ex) / (1 + st$B), draws = st$B, failed = st$failed, nonconv = sum(null[, width + 1]), best = which.max(st$cr$Q[1, ]), chance = st$cr$chance, corrected = st$cr$corrected, Q = st$cr$Q[1, ],
        p_each = st$each)                                                    # p_each: every candidate on its own, not adjusted for the search (information only)
 }
 
@@ -199,30 +214,36 @@ calibrate <- function(obs, draw, B = 199, h = 20, cores = 1, stat = c("bic", "z"
 # as "suggestive" and is not added. (level = alpha gives the lenient stage-by-stage rule.)
 # A test stops early once h generated data sets beat the observed one (and at least min_draws were generated). The
 # default h is the smallest number for which the p-value is then above alpha whatever the remaining data sets would
-# show, so stopping early never changes a decision ("added", "suggestive only" or neither).
+# show, so stopping early does not turn a non-result into a result ("added" or "suggestive only").
 run_search <- function(arch0, data, B = 199, h = NULL, cores = 1, alpha = 0.05, level = alpha / 4, stages = c("A", "B", "C1", "C2"), top = 8, max_steps = 8, verbose = TRUE,
                        products = c("predictors", "upstream"), min_draws = 40) {
-  products <- match.arg(products); if (is.null(h)) h <- ceiling(alpha * (B + 1)); calibrate <- function(...) get("calibrate", envir = globalenv())(..., min_draws = min_draws)
+  products <- match.arg(products); if (is.null(h)) h <- ceiling(alpha * (B + 1)); calib <- function(...) calibrate(..., min_draws = min_draws)
+  if (1 / (B + 1) > level + 1e-9) warning(sprintf("With B = %d generated data sets the smallest possible p-value is %.4f, above the level %.4f of a stage: nothing can be added. Use B >= %d.",
+                                                  B, 1 / (B + 1), level, ceiling(1 / level) - 1))
   say <- function(...) if (verbose) cat(...)
-  t_start <- Sys.time(); refits <- 1; failed <- 0
+  t_start <- Sys.time(); refits <- 1; failed <- 0; nonconv <- 0; net_count$n <- 0L
   data <- net_data(data, unlist(arch0$items, use.names = FALSE)); S <- theory_setup(arch0); fit <- net_fit(arch0, data); theory <- fit; n <- fit$n; log <- list(); added <- list(); suggested <- list()
   feeds <- function(arch, j) names(arch$pred)[vapply(arch$pred, function(pr) j %in% pr, TRUE)]
   # One line of the log per test. cd = the best candidate, G = its gain, het = its heteroskedasticity factor,
   # fits = number of times the whole network was re-estimated with all weights free for this test (observed and generated data)
-  note <- function(stage, step, tab, cal, cd, G, het, fits) { refits <<- refits + fits; failed <<- failed + cal$failed
+  note <- function(stage, step, tab, cal, cd, G, het, fits) { refits <<- refits + fits; failed <<- failed + cal$failed; nonconv <<- nonconv + cal$nonconv
     keep <- cal$p <= level + 1e-9                                           # the tolerance makes 1/80 pass at level 0.05/4 whatever the rounding
     log[[length(log) + 1]] <<- list(stage = stage, step = step, table = tab, p = cal$p, best = cd$label, decision = if (keep) paste("added", cd$label) else if (cal$p <= alpha) paste("suggestive only:", cd$label) else "nothing added",
                                     draws = cal$draws, failed = cal$failed, refits = fits)
     if (!keep && cal$p <= alpha) suggested[[length(suggested) + 1]] <<- c(cd, list(stage = stage, G = G, het = het, p = cal$p))
-    say(sprintf("  %s step %d: best = %s (gain %.1f, heteroskedasticity factor %.2f), search-adjusted p = %.3f [%d draws] -> %s\n", stage, step, cd$label, G, het, cal$p, cal$draws,
-                if (keep) "ADDED" else if (cal$p <= alpha) "suggestive only, stop" else "stop"))
+    say(sprintf("  %s step %d: best = %s (gain %.1f, heteroskedasticity factor %.2f), search-adjusted p = %.3f [%d draws%s] -> %s\n", stage, step, cd$label, G, het, cal$p, cal$draws,
+                if (cal$failed > 0) sprintf(", %d of them failed", cal$failed) else "", if (keep) "ADDED" else if (cal$p <= alpha) "suggestive only, stop" else "stop"))
     keep }
   record <- function(cd, before, after, G, het, p, stage) { added[[length(added) + 1]] <<- c(cd, list(stage = stage, G = G, het = het, p = p, R2_before = before$R2, R2_after = after$R2,
       moved = min(diag(cor(before$Z[, S$blocks], after$Z[, S$blocks]))))) }
   # A: between constructs
   if ("A" %in% stages) for (step in seq_len(max_steps)) { cands <- cands_A(fit$arch, S); if (!length(cands)) break
-    ev <- eval_A(cands, fit, data); k <- vapply(cands, function(x) x$k, 0)
-    cal <- calibrate(ev$R, function() { db <- net_generate(fit); fb <- net_fit(fit$arch, db, fit$par); eval_A(cands, fb, db, FALSE)$R }, B, h, cores, "bic", k = k, n = n)
+    ev <- eval_A(cands, fit, data); grp <- same_model(c(fit$crit, ev$crit), c(list(fit), ev$fits))[-1] - 1L     # 0 = the candidate does not change the current model
+    dup <- grp > 0 & grp != seq_along(grp)
+    for (g in unique(grp[dup])) cands[[g]]$label <- paste0(cands[[g]]$label, " (the same model as ", paste(vapply(cands[dup & grp == g], function(x) x$label, ""), collapse = ", "), ")")
+    if (any(dup | grp == 0)) { keepc <- !(dup | grp == 0); cands <- cands[keepc]; ev <- lapply(ev, function(x) x[keepc]); if (!length(cands)) break }
+    k <- vapply(cands, function(x) x$k, 0)
+    cal <- calib(ev$R, function() { db <- net_generate(fit); fb <- net_fit(fit$arch, db, fit$par); eval_A(cands, fb, db, FALSE)$R }, B, h, cores, "bic", k = k, n = n)
     best <- cal$best; nf <- sum(vapply(cands, function(x) x$type != "undirected", TRUE))
     tab <- data.frame(candidate = vapply(cands, function(x) x$label, ""), type = vapply(cands, function(x) x$type, ""), k = k, gain = round(ev$G, 2),
                       gain_fixed_scores = round(vapply(cands, fixed_gain, 0, fit = fit), 2), het_factor = round(ev$het, 2), robust_gain = round(ev$R, 2), chance_level = round(cal$chance, 2),
@@ -242,18 +263,20 @@ run_search <- function(arch0, data, B = 199, h = NULL, cores = 1, alpha = 0.05, 
         gain(f1, net_fit(a2, d, c(f1$par, setNames(list(second_start(f1, j, succ[[j]])), n2)), light = TRUE), succ[[j]]) }, 0)
     hets <- function(f1) vapply(el, function(j) het_block(f1, j, succ[[j]]), 0)
     G <- second(f1, data); het <- hets(f1); k <- vapply(el, function(j) length(fit$arch$items[[j]]) + length(succ[[j]]) - 3, 0)
-    cal <- calibrate(G / het, function() { db <- net_generate(f1); fb <- net_fit(a1, db, f1$par); second(fb, db) / hets(fb) }, B, h, cores, "z")
+    cal <- calib(G / het, function() { db <- net_generate(f1); fb <- net_fit(a1, db, f1$par); second(fb, db) / hets(fb) }, B, h, cores, "z")
     best <- cal$best; j <- el[best]; cd <- list(type = "second dimension", label = paste0("second dimension of ", j, " -> {", paste(succ[[j]], collapse = ", "), "}"), block = j, to = succ[[j]], k = k[best])
     tab <- data.frame(block = el, feeds = vapply(succ, paste, "", collapse = ", "), k = k, gain_second_dimension = round(G, 2), het_factor = round(het, 2), robust_gain = round(G / het, 2), chance_level = round(cal$chance, 2),
                       standardized = round(cal$Q, 2), p_alone = round(cal$p_each, 3), row.names = NULL)
     if (!note("B", step, tab[order(-tab$standardized), ], cal, cd, G[best], het[best], 1 + length(el) + cal$draws * (1 + length(el)))) break
-    o <- fit_block(block_models(fit$arch, j, succ[[j]]), j, succ[[j]], data, fit$par)       # adopted model: only this block gets its two weighted sums
-    record(cd, fit, o$f2, G[best], het[best], cal$p, "B"); fit <- o$f2 }
+    # The test is "one dimension per block is enough" against "block j needs two", with every block free to choose its one
+    # dimension. The model carried forward stays as close to the theory as possible: only block j gets its two weighted sums.
+    o <- fit_block(block_models(fit$arch, j, succ[[j]]), j, succ[[j]], data, fit$par)
+    record(cd, fit, o$f2, G[best], het[best], cal$p, "B"); added[[length(added)]]$profile <- second_dimension_profile(o$f2, j); fit <- o$f2 }
   # C1: products and squares
   if ("C1" %in% stages) for (step in seq_len(max_steps)) { cands <- cands_C1(fit$arch, if (products == "upstream") S); if (!length(cands)) break
     ev <- eval_C1(cands, fit, data, top); k <- vapply(cands, function(x) x$k, 0)
     # with one parameter per candidate the penalty is the same for all and drops out; in the wider variant it is k * log(n) as in stage A
-    cal <- calibrate(ev$R, function() { db <- net_generate(fit); fb <- net_fit(fit$arch, db, fit$par); e <- eval_C1(cands, fb, db, top, FALSE); c(e$R, e$score) }, B, h, cores, "bic", k = k, n = if (all(k == 1)) 1 else n, obs_scale = ev$score)
+    cal <- calib(ev$R, function() { db <- net_generate(fit); fb <- net_fit(fit$arch, db, fit$par); e <- eval_C1(cands, fb, db, top, FALSE); c(e$R, e$score) }, B, h, cores, "bic", k = k, n = if (all(k == 1)) 1 else n, obs_scale = ev$score)
     best <- cal$best; nt <- min(top, length(cands))
     tab <- data.frame(candidate = vapply(cands, function(x) x$label, ""), k = k, gain = round(ev$G, 2), het_factor = round(ev$het, 2), robust_gain = round(ev$R, 2), chance_level = round(cal$chance, 2),
                       corrected_gain = round(cal$corrected, 2), minus_penalty = round(cal$Q, 2))
@@ -262,28 +285,54 @@ run_search <- function(arch0, data, B = 199, h = NULL, cores = 1, alpha = 0.05, 
   # C2: a tanh construct
   if ("C2" %in% stages) for (step in seq_len(max_steps)) { cands <- cands_C2(fit$arch); if (!length(cands)) break
     fits <- lapply(cands, fit_C2, fit = fit, data = data); G <- mapply(function(f1, cd) gain(fit, f1, cd$to), fits, cands); het <- vapply(cands, het_cand, 0, fit = fit)
-    cal <- calibrate(G / het, function() { db <- net_generate(fit); fb <- net_fit(fit$arch, db, fit$par); vapply(cands, function(cd) gain(fb, fit_C2(cd, fb, db, light = TRUE), cd$to) / het_cand(cd, fb), 0) }, B, h, cores, "z")
+    cal <- calib(G / het, function() { db <- net_generate(fit); fb <- net_fit(fit$arch, db, fit$par); vapply(cands, function(cd) gain(fb, fit_C2(cd, fb, db, light = TRUE), cd$to) / het_cand(cd, fb), 0) }, B, h, cores, "z")
     best <- cal$best
     tab <- data.frame(candidate = vapply(cands, function(x) x$label, ""), k = vapply(cands, function(x) x$k, 0), gain = round(G, 2), het_factor = round(het, 2), robust_gain = round(G / het, 2), chance_level = round(cal$chance, 2),
                       standardized = round(cal$Q, 2), p_alone = round(cal$p_each, 3))
     if (!note("C2", step, tab[order(-tab$standardized), ], cal, cands[[best]], G[best], het[best], 2 * length(cands) + cal$draws * (2 * length(cands) + 1))) break
     record(cands[[best]], fit, fits[[best]], G[best], het[best], cal$p, "C2"); fit <- fits[[best]] }
-  list(setup = S, theory = theory, final = fit, added = added, suggested = suggested, log = log, n = n, refits = refits, failed = failed, seconds = as.numeric(difftime(Sys.time(), t_start, units = "secs")),
-       B = B, alpha = alpha, level = level, products = products)
+  list(setup = S, theory = theory, final = fit, added = added, suggested = suggested, log = log, n = n, refits = refits, failed = failed, nonconv = nonconv + net_count$n,
+       seconds = as.numeric(difftime(Sys.time(), t_start, units = "secs")), B = B, alpha = alpha, level = level, products = products)
 }
 
 # ---- Could an added path come from a poorly measured mediator? ----------------------------------------
-# If the truth is source -> mediator -> target with no direct path, but the mediator is measured with reliability rho,
-# the composite model still shows a direct path, and the three observed correlations satisfy
-#   r(source, mediator) * r(mediator, target) / r(source, target) = rho.
-# So that ratio is the mediator reliability at which the added path would vanish. If it is far below any plausible
-# reliability of the mediator, measurement error cannot be the explanation. If it is near or above the mediator's
-# reliability, the path may be an artefact of measurement error (or may be real: the check clears, it does not convict).
-# Returned next to the standardized Cronbach's alpha of the mediator's indicators.
-mediator_check <- function(res) { th <- res$theory; S <- res$setup; R <- cor(th$Z[, S$blocks]); out <- list()
-  for (a in Filter(function(a) a$type == "path", res$added)) for (m in S$blocks) if (a$from %in% S$theory[[m]] && m %in% S$theory[[a$to]]) {
-    Xm <- th$P$X[, th$P$blk == match(m, S$blocks), drop = FALSE]; K <- ncol(Xm)
-    out[[length(out) + 1]] <- data.frame(path = a$label, mediator = m, vanishing = R[a$from, m] * R[m, a$to] / R[a$from, a$to], alpha = if (K > 1) K / (K - 1) * (1 - K / sum(cor(Xm))) else NA_real_) }
+# If the truth is source -> mediator -> target with no direct path, but the mediator is measured with a reliability
+# below 1, a composite model still shows a direct path. The check asks how unreliable the mediator would have to be.
+# In the correlation matrix of the target's predictors the mediator's variance is replaced by rho (its true-score
+# variance; its covariances stay), and rho is solved for the value at which the coefficient of the added path is zero:
+# the "vanishing reliability". With one mediator that is the target's only other predictor this is
+#   r(source, mediator) * r(mediator, target) / r(source, target);
+# with more predictors it is the general solution (the numerator of the coefficient is linear in rho).
+# Mediators = the target's predictors that lie downstream of the source. Per path the check returns
+#   vanishing       for every mediator on its own (the other predictors taken as measured without error)
+#   common          the reliability at which the path vanishes if ALL its mediators are equally unreliable
+#   coef            the coefficient of the path at the theory model's scores
+#   coef_corrected  the coefficient that remains when every mediator is corrected at its own reliability (the argument
+#                   "reliability", a matrix with a column rhoA as in summary(pls)$reliability; default: the standardized
+#                   Cronbach's alpha of its indicators)
+# NA = no possible reliability makes the path vanish (the corrected matrix would not be a correlation matrix).
+# Reading: a vanishing reliability far below any plausible reliability of the mediator means that measurement error
+# cannot be the explanation. One near or above the mediator's reliability means that the path may be an artefact of
+# measurement error (or may be real: the check clears, it does not convict). Only the mediators are corrected; source
+# and target are taken as measured.
+mediator_check <- function(res, reliability = NULL) { th <- res$theory; S <- res$setup; R <- cor(th$Z[, S$blocks]); pred <- lapply(S$theory, intersect, S$blocks); out <- list()
+  alpha_of <- function(m) { X <- th$P$X[, th$P$blk == match(m, S$blocks), drop = FALSE]; K <- ncol(X); if (K > 1) K / (K - 1) * (1 - K / sum(cor(X))) else NA_real_ }
+  downstream <- function(s) { d <- character(0); repeat { new <- names(pred)[vapply(pred, function(p) any(c(s, d) %in% p), TRUE)]; if (setequal(new, d)) return(d); d <- new } }
+  is_path <- function(a) a$type == "path" && !is.null(a$from)
+  todo <- c(lapply(Filter(is_path, res$added), function(a) c(a, status = "added")), lapply(Filter(is_path, res$suggested), function(a) c(a, status = "suggestive only")))
+  for (a in todo) { P <- c(pred[[a$to]], a$from); med <- intersect(pred[[a$to]], downstream(a$from)); s <- length(P)     # P = predictors of the target, the source last
+    if (a$status == "added") pred[[a$to]] <- P
+    if (!length(med)) next
+    Cm <- function(rho, which) { C <- R[P, P, drop = FALSE]; diag(C)[match(which, P)] <- rho; C }
+    num <- function(rho, which) { C <- Cm(rho, which); C[, s] <- R[P, a$to]; det(C) }                                # numerator of the path coefficient (Cramer's rule)
+    ok <- function(rho, which) min(eigen(Cm(rho, which), symmetric = TRUE, only.values = TRUE)$values) > 1e-8        # is the corrected matrix a possible correlation structure?
+    coef_at <- function(rho, which) if (ok(rho, which)) solve(Cm(rho, which), R[P, a$to])[s] else NA_real_
+    single <- vapply(med, function(m) { v <- num(0, m) / (num(0, m) - num(1, m)); if (is.finite(v) && v > 0 && v <= 1 && ok(v, m)) v else NA_real_ }, 0)
+    common <- if (length(med) == 1) single[[1]] else { g <- seq(1, 0.01, by = -0.005); g <- g[cumprod(vapply(g, ok, TRUE, which = med)) == 1]; f <- vapply(g, num, 0, which = med)
+      i <- which(f[-1] * f[1] <= 0)[1]; if (is.na(i)) NA_real_ else stats::uniroot(num, c(g[i + 1], g[i]), which = med, tol = 1e-9)$root }
+    al <- vapply(med, alpha_of, 0); rel <- if (is.null(reliability)) al else reliability[med, "rhoA"]
+    out[[length(out) + 1]] <- data.frame(path = a$label, status = a$status, mediator = med, vanishing = single, alpha = al, common = common, coef = coef_at(1, med),
+                                         coef_corrected = if (anyNA(rel)) NA_real_ else coef_at(rel, med), row.names = NULL) }
   do.call(rbind, out) }
 
 # ---- What does a second dimension inside a block mean? -------------------------------------------------
@@ -303,8 +352,9 @@ second_dimension_profile <- function(fit, j) { n1 <- paste0(j, ".1"); n2 <- past
 report_search <- function(res, reliability = NULL, tables = TRUE) { th <- res$theory; fi <- res$final; S <- res$setup
   if (tables) for (l in res$log) { cat(sprintf("\n-- stage %s, step %d: %s (search-adjusted p = %.3f, %d generated data sets)\n", l$stage, l$step, l$decision, l$p, l$draws))
     print(utils::head(l$table, 12), row.names = FALSE) }
-  if (!is.null(res$refits)) cat(sprintf("\nThe whole network was re-estimated with all weights free %d times (%.0f s of computing in total).%s\n", res$refits, res$seconds,
-                                        if (isTRUE(res$failed > 0)) sprintf(" %d generated data sets could not be fitted and were counted against the candidates.", res$failed) else ""))
+  if (!is.null(res$refits)) cat(sprintf("\nThe whole network was re-estimated with all weights free %d times (%.0f s of computing in total).%s%s\n", res$refits, res$seconds,
+                                        if (isTRUE(res$failed > 0)) sprintf(" %d generated data sets could not be fitted and were counted against the candidates.", res$failed) else "",
+                                        if (!is.null(res$nonconv)) sprintf(" %d of these estimations stopped at the iteration limit instead of converging.", res$nonconv) else ""))
   cat("Columns: gain = n x drop of the criterion in units of the outcomes' residual variance, all weights re-estimated | het_factor = how much heteroskedastic residuals inflate such a gain\n",
       "        by chance in this data set (1 = not at all) | robust_gain = gain / het_factor | chance_level = mean robust gain of the same candidate in the generated data sets\n", sep = "")
   cat(sprintf("\nDecision rule: every stage is tested at p <= %.4f, so that the whole search adds anything to a true model in at most %.0f%% of data sets.\n", res$level, 100 * res$alpha))
@@ -321,14 +371,21 @@ report_search <- function(res, reliability = NULL, tables = TRUE) { th <- res$th
   cat(sprintf("Sum of R2 over outcomes: %.3f -> %.3f. Share of the final explained variance that the theory's own structure already delivered: %.1f%%\n", sum(th$R2), sum(fi$R2), 100 * sum(th$R2) / sum(fi$R2)))
   cat("Smallest correlation between a construct's scores in the theory model and in the final model:", round(min(diag(cor(th$Z[, S$blocks], fi$Z[, S$blocks]))), 4), "\n")
   cat("\nCoefficients of the final model (rows = predictors, columns = outcomes):\n")
-  pr <- unique(unlist(lapply(fi$beta, names))); M <- sapply(fi$beta, function(b) b[pr]); rownames(M) <- pr; print(round(M, 3), na.print = "")
+  pr <- unique(unlist(lapply(fi$beta, names))); M <- matrix(vapply(fi$beta, function(b) unname(b[pr]), numeric(length(pr))), nrow = length(pr), dimnames = list(pr, names(fi$beta))); print(round(M, 3), na.print = "")
   for (e in fi$arch$extra) if (e$type %in% c("linear", "tanh")) cat("input weights of", e$name, "(", paste(if (e$type == "tanh") c("bias", e$src) else e$src, collapse = ", "), "):", round(fi$par[[e$name]], 3), "\n")
-  for (a in Filter(function(a) a$type == "second dimension", res$added)) { sp <- second_dimension_profile(fi, a$block)
-    cat("\nSecond dimension of", a$block, ": the weighted sum of its indicators that each outcome's equation uses (weights scaled so that the sum has variance 1)\n"); print(round(sp$weights, 2))
+  for (a in Filter(function(a) a$type == "second dimension", res$added)) { sp <- if (is.null(a$profile)) second_dimension_profile(fi, a$block) else a$profile      # as estimated right after this addition
+    cat("\nSecond dimension of", a$block, "\n  What was tested: one weighted sum per block is enough (every block free to choose its own) against two for this block.\n",
+        " What was added: two weighted sums for this block only; the other blocks keep the single weighted sum of the theory model.\n",
+        " The weighted sum of its indicators that each outcome's equation uses (weights scaled so that the sum has variance 1):\n"); print(round(sp$weights, 2))
     cat("standardized coefficient of that sum in the outcome's equation:", paste(names(sp$size), round(sp$size, 3), collapse = " | "), "\n")
     cat("correlations between these outcome-specific sums (all 1 if the block acted through one dimension):\n"); print(round(sp$cor, 2)) }
-  mc <- mediator_check(res)
-  if (!is.null(mc)) { cat("\nCould an added path be produced by a poorly measured mediator? The path vanishes under full mediation if the mediator's\nreliability equals r(source, mediator) * r(mediator, target) / r(source, target). Compare that with the mediator's reliability:\n")
-    for (i in seq_len(nrow(mc))) cat(sprintf("  %s via %s: vanishing reliability %.3f | mediator alpha %.3f%s\n", mc$path[i], mc$mediator[i], mc$vanishing[i],
-                                             if (is.null(reliability)) mc$alpha[i] else reliability[mc$mediator[i], "alpha"], if (is.null(reliability)) " (standardized)" else sprintf(", rhoA %.3f", reliability[mc$mediator[i], "rhoA"]))) }
+  mc <- mediator_check(res, reliability)
+  if (!is.null(mc)) { cat("\nCould a path be produced by a poorly measured mediator? Under full mediation the path vanishes if the mediator's reliability is as low as\nthe 'vanishing reliability' below. Compare it with the mediator's reliability (far below it: measurement error cannot explain the path):\n")
+    for (p in unique(mc$path)) { m <- mc[mc$path == p, ]; cat(sprintf("  %s [%s]: coefficient %.3f at the theory model's scores\n", p, m$status[1], m$coef[1]))
+      for (i in seq_len(nrow(m))) cat(sprintf("     via %s: %s | reliability of %s: alpha %.3f%s\n", m$mediator[i],
+                                               if (is.na(m$vanishing[i])) "no possible reliability of this mediator alone makes the path vanish" else sprintf("vanishing reliability %.3f", m$vanishing[i]), m$mediator[i],
+                                               if (is.null(reliability)) m$alpha[i] else reliability[m$mediator[i], "alpha"], if (is.null(reliability)) " (standardized)" else sprintf(", rhoA %.3f", reliability[m$mediator[i], "rhoA"])))
+      if (nrow(m) > 1) cat("     all", nrow(m), "mediators equally unreliable:", if (is.na(m$common[1])) "no possible common reliability makes the path vanish\n" else sprintf("the path vanishes at a common reliability of %.3f\n", m$common[1]))
+      cat(sprintf("     coefficient that remains when %s corrected for unreliability at %s: %s\n", if (nrow(m) > 1) "the mediators are" else "the mediator is", if (is.null(reliability)) "alpha" else "rhoA",
+                  if (is.na(m$coef_corrected[1])) "not defined (the corrected correlations are not possible ones)" else sprintf("%.3f", m$coef_corrected[1]))) } }
   invisible(NULL) }

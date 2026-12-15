@@ -118,13 +118,16 @@ net_start <- function(P, start = NULL) { v <- numeric(P$npar)
 # When the network has no product or tanh node, the loss depends on the data only through the covariance matrix of
 # the indicators. The optimiser then works on a p x p matrix with the same covariance instead of the n cases
 # (identical loss and gradient, far fewer operations). The fitted network is always finished on the real cases.
-net_compress <- function(P) { Pc <- P; Pc$X <- chol(crossprod(P$X) / P$n) * sqrt(P$p); Pc$n <- P$p; Pc }
+# (From a QR decomposition, which also works when indicators are linearly dependent.)
+net_compress <- function(P) { Pc <- P; q <- qr(P$X); Pc$X <- qr.R(q)[, order(q$pivot), drop = FALSE] * sqrt(P$p / P$n); Pc$n <- P$p; Pc }
+net_count <- new.env(); net_count$n <- 0L                                  # number of fits that stopped at the iteration limit instead of converging
 net_fit <- function(arch, data, start = NULL, maxit = 3000, reltol = 1e-10, decay = 0.001, compress = TRUE, light = FALSE) {
   P <- net_prepare(arch, data, decay); v0 <- net_start(P, start); cache <- new.env(); cache$v <- NULL
   linear <- !any(vapply(arch$extra, function(e) e$type %in% c("product", "tanh"), TRUE))
   Po <- if (compress && linear && P$n > P$p) net_compress(P) else P
   both <- function(v) { if (is.null(cache$v) || !identical(v, cache$v)) { cache$out <- net_lossgrad(v, Po); cache$v <- v }; cache$out }
   o <- optim(v0, function(v) both(v)$loss, function(v) both(v)$grad, method = "BFGS", control = list(maxit = maxit, reltol = reltol))
+  if (o$convergence != 0) net_count$n <- net_count$n + 1L
   if (light) { pen <- 0; for (e in arch$extra) if (e$type == "tanh") pen <- pen + decay * sum(o$par[P$idx[[e$name]]][-1]^2)     # only the fitted criterion is needed
     return(list(loss = o$value, crit = o$value - pen, converged = o$convergence == 0)) }
   net_finish(P, o$par, o)
@@ -162,7 +165,7 @@ endo_order <- function(arch) { dep <- lapply(arch$pred, function(pr) { out <- pr
 # their predictions. generate = TRUE: they are replaced by prediction + own residual with a random sign,
 # which gives data in which the fitted network is exactly true (a wild bootstrap of the whole network).
 net_recursive <- function(fit, Xs, generate = FALSE) { P <- fit$P; n <- nrow(Xs); Xc <- Xs
-  tie <- seq_along(P$endo); names(tie) <- P$endo; for (pr in fit$arch$tied) tie[pr[2]] <- tie[pr[1]]
+  tie <- seq_along(P$endo); names(tie) <- P$endo; for (pr in fit$arch$tied) tie[tie == tie[[pr[2]]]] <- tie[[pr[1]]]   # tied outcomes share their signs, also along chains of pairs
   sg <- if (generate) matrix(sample(c(-1, 1), n * length(P$endo), TRUE), n)
   for (t in endo_order(fit$arch)) { Zall <- net_nodes(fit, Xc); ti <- match(t, P$endo); it <- which(P$blk == match(t, P$blocks))
     zt <- drop(Zall[, P$pred_ix[[ti]], drop = FALSE] %*% fit$beta[[ti]])
