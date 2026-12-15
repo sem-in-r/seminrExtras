@@ -598,9 +598,11 @@ is given here and the change is listed under "Corrections".
     - A construct without indicators and a tanh construct have no PLS-SEM
       counterpart. They need the gradient-based estimator. Neither was
       supported on these data.
-    - The search needs only base R (`optim`) and the 180 lines of
-      `net_engine.R`. It exists as the scripts in this folder; nothing was
-      added to the package.
+    - The search needs only base R (`optim`; `parallel` for more than one
+      core): 180 lines for the estimator (`net_engine.R`) and about 390 for
+      the search (`net_search.R`). seminr supplies the data and the two
+      model specifications. It exists as the scripts in this folder; nothing
+      was added to the package.
 
 11. **Structure versus data: what does the theory's structure cost in
     prediction, and what do more empty constructs buy?** (`search_cv.R`,
@@ -707,9 +709,9 @@ is given here and the change is listed under "Corrections".
 
     The last column takes the better of ridge and forest for every outcome,
     which favours it. Against this benchmark the theory delivers 85% on ECSI
-    (half of it for Quality) and 98% on corporate reputation. With the
-    additions of finding 10 it delivers 97% and 101%. Three places deserve a
-    remark.
+    (49% for Quality, 81% for Expectation, 97 to 98% for the other four
+    outcomes) and 98% on corporate reputation. With the additions of finding
+    10 it delivers 97% and 101%. Three places deserve a remark.
     - *ECSI, Expectation.* A random forest is ahead of every linear rung
       (0.290 against 0.21 to 0.24). The difference is not distinguishable
       from noise (p = .25, paired over cases). The tanh stage of the search
